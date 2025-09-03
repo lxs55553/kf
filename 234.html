@@ -1,0 +1,3914 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI客服质检平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind 配置 -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: '#165DFF',
+              secondary: '#36CFC9',
+              success: '#52C41A',
+              warning: '#FAAD14',
+              danger: '#FF4D4F',
+              info: '#1890FF',
+              dark: '#1D2129',
+              'light-dark': '#4E5969',
+              'gray-light': '#C9CDD4',
+              'gray-bg': '#F2F3F5',
+            },
+            fontFamily: {
+              inter: ['Inter', 'sans-serif'],
+            },
+          },
+        },
+      }
+    </script>
+
+    <style type="text/tailwindcss">
+      @layer utilities {
+        .content-auto {
+          content-visibility: auto;
+        }
+        .sidebar-item-active {
+          @apply bg-primary/10 text-primary border-l-4 border-primary;
+        }
+        .card-shadow {
+          @apply shadow-md hover:shadow-lg transition-shadow duration-300;
+        }
+        .btn-primary {
+          @apply bg-primary text-white px-4 py-2 rounded-md hover:bg-primary/90 transition-all duration-200;
+        }
+        .btn-secondary {
+          @apply bg-white border border-gray-300 text-dark px-4 py-2 rounded-md hover:bg-gray-50 transition-all duration-200;
+        }
+        .btn-danger {
+          @apply bg-danger text-white px-4 py-2 rounded-md hover:bg-danger/90 transition-all duration-200;
+        }
+        .table-header {
+          @apply bg-gray-bg text-light-dark font-medium;
+        }
+        .fade-in {
+          animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+        .slide-in {
+          animation: slideIn 0.3s ease-in-out;
+        }
+        @keyframes slideIn {
+          from {
+            transform: translateX(-20px);
+            opacity: 0;
+          }
+          to {
+            transform: translateX(0);
+            opacity: 1;
+          }
+        }
+      }
+    </style>
+  </head>
+
+  <body class="font-inter bg-gray-bg text-dark min-h-screen flex overflow-scroll">
+    <!-- 侧边栏 -->
+    <aside
+      id="sidebar"
+      class="w-64 bg-white h-screen shadow-md z-20 transition-all duration-300 flex-shrink-0"
+    >
+      <div class="p-4 border-b flex items-center">
+        <div class="w-8 h-8 rounded-md bg-primary flex items-center justify-center text-white">
+          <i class="fa fa-line-chart"></i>
+        </div>
+        <h1 class="ml-3 text-xl font-semibold">AI质检平台</h1>
+        <button id="close-sidebar" class="ml-auto lg:hidden text-gray-500 hover:text-gray-700">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+
+      <nav class="py-4 px-2">
+        <p class="px-4 text-xs text-gray-500 uppercase font-semibold mb-2">主菜单</p>
+
+        <a
+          href="#dashboard-page"
+          class="sidebar-item-active flex items-center px-4 py-3 rounded-md mb-1 transition-all"
+          data-page="dashboard"
+        >
+          <i class="fa fa-dashboard w-5 text-center"></i>
+          <span class="ml-3">仪表盘</span>
+        </a>
+
+        <a
+          href="#employee-page"
+          class="flex items-center px-4 py-3 rounded-md mb-1 transition-all hover:bg-gray-100"
+          data-page="employee"
+        >
+          <i class="fa fa-users w-5 text-center"></i>
+          <span class="ml-3">员工管理</span>
+        </a>
+
+        <a
+          href="#recordings-page"
+          class="flex items-center px-4 py-3 rounded-md mb-1 transition-all hover:bg-gray-100"
+          data-page="recordings"
+        >
+          <i class="fa fa-microphone w-5 text-center"></i>
+          <span class="ml-3">录音管理</span>
+        </a>
+
+        <a
+          href="#upload-page"
+          class="flex items-center px-4 py-3 rounded-md mb-1 transition-all hover:bg-gray-100"
+          data-page="upload"
+        >
+          <i class="fa fa-upload w-5 text-center"></i>
+          <span class="ml-3">录音上传</span>
+        </a>
+
+        <a
+          href="#standards-page"
+          class="flex items-center px-4 py-3 rounded-md mb-1 transition-all hover:bg-gray-100"
+          data-page="standards"
+        >
+          <i class="fa fa-cogs w-5 text-center"></i>
+          <span class="ml-3">质检标准配置</span>
+        </a>
+
+        <a
+          href="#reports-page"
+          class="flex items-center px-4 py-3 rounded-md mb-1 transition-all hover:bg-gray-100"
+          data-page="reports"
+        >
+          <i class="fa fa-bar-chart w-5 text-center"></i>
+          <span class="ml-3">报表分析</span>
+        </a>
+
+        <a
+          href="#conversations-page"
+          class="flex items-center px-4 py-3 rounded-md mb-1 transition-all hover:bg-gray-100"
+          data-page="conversations"
+        >
+          <i class="fa fa-comments w-5 text-center"></i>
+          <span class="ml-3">会话记录</span>
+        </a>
+
+        <!-- <p class="px-4 text-xs text-gray-500 uppercase font-semibold mb-2 mt-6">系统</p>
+
+        <a
+          href="#settings-page"
+          class="flex items-center px-4 py-3 rounded-md mb-1 transition-all hover:bg-gray-100"
+          data-page="settings"
+        >
+          <i class="fa fa-cog w-5 text-center"></i>
+          <span class="ml-3">系统设置</span>
+        </a>
+
+        <a
+          href="#help-page"
+          class="flex items-center px-4 py-3 rounded-md mb-1 transition-all hover:bg-gray-100"
+          data-page="help"
+        >
+          <i class="fa fa-question-circle w-5 text-center"></i>
+          <span class="ml-3">帮助中心</span>
+        </a> -->
+      </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <div class="flex-1 flex flex-col overflow-scroll">
+      <!-- 顶部导航 -->
+      <header class="bg-white h-16 shadow-sm flex items-center justify-between px-6 z-10">
+        <div class="flex items-center">
+          <button id="toggle-sidebar" class="lg:hidden mr-4 text-gray-500 hover:text-gray-700">
+            <i class="fa fa-bars"></i>
+          </button>
+          <h2 id="page-title" class="text-lg font-semibold">仪表盘</h2>
+        </div>
+
+        <div class="flex items-center">
+          <div class="relative mr-6">
+            <input
+              type="text"
+              placeholder="全局搜索..."
+              class="pl-9 pr-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm w-64"
+            />
+            <i
+              class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+            ></i>
+          </div>
+
+          <div class="flex items-center">
+            <div class="relative mr-4">
+              <button class="relative p-2 text-gray-500 hover:text-gray-700">
+                <i class="fa fa-bell"></i>
+                <span class="absolute top-1 right-1 w-2 h-2 bg-danger rounded-full"></span>
+              </button>
+            </div>
+
+            <div class="flex items-center">
+              <img
+                src="https://picsum.photos/id/1005/200/200"
+                alt="用户头像"
+                class="w-8 h-8 rounded-full object-cover"
+              />
+              <div class="ml-3">
+                <p class="text-sm font-medium">张经理</p>
+                <p class="text-xs text-gray-500">管理员</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 页面内容 -->
+      <main class="flex-1 overflow-y-scroll p-6" id="page-content">
+        <!-- 仪表盘页面 -->
+        <div id="dashboard-page" class="page-content fade-in">
+          <div class="mb-6">
+            <h3 class="text-[clamp(1.5rem,3vw,2rem)] font-bold">客服质检概览</h3>
+            <p class="text-gray-500 mt-1">实时监控客服质量指标和趋势</p>
+          </div>
+
+          <!-- 关键指标卡片 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg p-6 card-shadow">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-gray-500 text-sm">月录音总量</p>
+                  <h4 class="text-3xl font-bold mt-2">12800</h4>
+                  <p class="text-success text-sm mt-2 flex items-center">
+                    <i class="fa fa-arrow-up mr-1"></i> 12.5%
+                    <span class="text-gray-500 ml-1">较上月</span>
+                  </p>
+                </div>
+                <div
+                  class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary"
+                >
+                  <i class="fa fa-microphone fa-lg"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg p-6 card-shadow">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-gray-500 text-sm">平均合格率</p>
+                  <h4 class="text-3xl font-bold mt-2">89.2%</h4>
+                  <p class="text-danger text-sm mt-2 flex items-center">
+                    <i class="fa fa-arrow-down mr-1"></i> 2.3%
+                    <span class="text-gray-500 ml-1">较上月</span>
+                  </p>
+                </div>
+                <div
+                  class="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center text-success"
+                >
+                  <i class="fa fa-check-circle fa-lg"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg p-6 card-shadow">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-gray-500 text-sm">平均质检得分</p>
+                  <h4 class="text-3xl font-bold mt-2">85.6</h4>
+                  <p class="text-success text-sm mt-2 flex items-center">
+                    <i class="fa fa-arrow-up mr-1"></i> 3.1%
+                    <span class="text-gray-500 ml-1">较上月</span>
+                  </p>
+                </div>
+                <div
+                  class="w-12 h-12 rounded-full bg-info/10 flex items-center justify-center text-info"
+                >
+                  <i class="fa fa-star fa-lg"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- <div class="bg-white rounded-lg p-6 card-shadow">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-gray-500 text-sm">待处理录音</p>
+                  <h4 class="text-3xl font-bold mt-2">36</h4>
+                  <p class="text-warning text-sm mt-2 flex items-center">
+                    <i class="fa fa-clock-o mr-1"></i> 12
+                    <span class="text-gray-500 ml-1">超过24小时</span>
+                  </p>
+                </div>
+                <div
+                  class="w-12 h-12 rounded-full bg-warning/10 flex items-center justify-center text-warning"
+                >
+                  <i class="fa fa-exclamation-circle fa-lg"></i>
+                </div>
+              </div>
+            </div> -->
+          </div>
+
+          <!-- 图表区域 -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg p-6 card-shadow lg:col-span-2">
+              <div class="flex justify-between items-center mb-6">
+                <h4 class="font-semibold">质检得分趋势</h4>
+                <div class="flex space-x-2">
+                  <button class="btn-secondary text-sm px-3 py-1">日</button>
+                  <button class="btn-primary text-sm px-3 py-1">周</button>
+                  <button class="btn-secondary text-sm px-3 py-1">月</button>
+                </div>
+              </div>
+              <div class="h-80">
+                <canvas id="scoreTrendChart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg p-6 card-shadow">
+              <div class="flex justify-between items-center mb-6">
+                <h4 class="font-semibold">质检维度分布</h4>
+                <button class="text-gray-400 hover:text-gray-600">
+                  <i class="fa fa-ellipsis-v"></i>
+                </button>
+              </div>
+              <div class="h-80 flex items-center justify-center">
+                <canvas id="dimensionChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- 班组排名和待处理列表 -->
+          <div class="grid grid-cols-1">
+            <div class="bg-white rounded-lg p-6 card-shadow">
+              <div class="flex justify-between items-center mb-6">
+                <h4 class="font-semibold">班组质检排名</h4>
+                <a href="#reports" class="text-primary text-sm hover:underline">查看全部</a>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="min-w-full">
+                  <thead>
+                    <tr class="table-header">
+                      <th class="py-3 px-4 text-left text-sm">排名</th>
+                      <th class="py-3 px-4 text-left text-sm">班组</th>
+                      <th class="py-3 px-4 text-left text-sm">平均分</th>
+                      <th class="py-3 px-4 text-left text-sm">合格率</th>
+                      <th class="py-3 px-4 text-left text-sm">通话量</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="border-b border-gray-100 hover:bg-gray-50">
+                      <td class="py-3 px-4 text-sm">1</td>
+                      <td class="py-3 px-4 text-sm">第一班组</td>
+                      <td class="py-3 px-4 text-sm text-success">92.5</td>
+                      <td class="py-3 px-4 text-sm text-success">96.3%</td>
+                      <td class="py-3 px-4 text-sm">456</td>
+                    </tr>
+                    <tr class="border-b border-gray-100 hover:bg-gray-50">
+                      <td class="py-3 px-4 text-sm">2</td>
+                      <td class="py-3 px-4 text-sm">第二班组</td>
+                      <td class="py-3 px-4 text-sm text-success">89.7</td>
+                      <td class="py-3 px-4 text-sm text-success">92.1%</td>
+                      <td class="py-3 px-4 text-sm">389</td>
+                    </tr>
+                    <tr class="border-b border-gray-100 hover:bg-gray-50">
+                      <td class="py-3 px-4 text-sm">3</td>
+                      <td class="py-3 px-4 text-sm">第三班组</td>
+                      <td class="py-3 px-4 text-sm text-success">87.3</td>
+                      <td class="py-3 px-4 text-sm text-success">90.5%</td>
+                      <td class="py-3 px-4 text-sm">412</td>
+                    </tr>
+                    <tr class="border-b border-gray-100 hover:bg-gray-50">
+                      <td class="py-3 px-4 text-sm">4</td>
+                      <td class="py-3 px-4 text-sm">第四班组</td>
+                      <td class="py-3 px-4 text-sm text-warning">82.6</td>
+                      <td class="py-3 px-4 text-sm text-warning">85.7%</td>
+                      <td class="py-3 px-4 text-sm">521</td>
+                    </tr>
+                    <tr class="hover:bg-gray-50">
+                      <td class="py-3 px-4 text-sm">5</td>
+                      <td class="py-3 px-4 text-sm">其他班组</td>
+                      <td class="py-3 px-4 text-sm text-danger">78.9</td>
+                      <td class="py-3 px-4 text-sm text-danger">79.3%</td>
+                      <td class="py-3 px-4 text-sm">215</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- <div class="bg-white rounded-lg p-6 card-shadow">
+              <div class="flex justify-between items-center mb-6">
+                <h4 class="font-semibold">待处理录音</h4>
+                <a href="#recordings" class="text-primary text-sm hover:underline">查看全部</a>
+              </div>
+              <div class="space-y-4">
+                <div
+                  class="border border-gray-100 rounded-lg p-4 hover:border-primary/30 transition-colors"
+                >
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <p class="font-medium">王小明 (工号: CS-00123)</p>
+                      <p class="text-sm text-gray-500 mt-1">第一班组 · 12分钟35秒</p>
+                    </div>
+                    <span class="bg-danger/10 text-danger text-xs px-2 py-1 rounded-full"
+                      >紧急</span
+                    >
+                  </div>
+                  <div class="mt-3 flex justify-between items-center">
+                    <div class="flex space-x-2">
+                      <button class="btn-primary text-sm px-3 py-1">质检</button>
+                      <button class="btn-secondary text-sm px-3 py-1">详情</button>
+                    </div>
+                    <p class="text-xs text-gray-500">2小时前</p>
+                  </div>
+                </div>
+
+                <div
+                  class="border border-gray-100 rounded-lg p-4 hover:border-primary/30 transition-colors"
+                >
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <p class="font-medium">李小华 (工号: CS-00089)</p>
+                      <p class="text-sm text-gray-500 mt-1">第四班组 · 8分钟12秒</p>
+                    </div>
+                    <span class="bg-warning/10 text-warning text-xs px-2 py-1 rounded-full"
+                      >待处理</span
+                    >
+                  </div>
+                  <div class="mt-3 flex justify-between items-center">
+                    <div class="flex space-x-2">
+                      <button class="btn-primary text-sm px-3 py-1">质检</button>
+                      <button class="btn-secondary text-sm px-3 py-1">详情</button>
+                    </div>
+                    <p class="text-xs text-gray-500">5小时前</p>
+                  </div>
+                </div>
+
+                <div
+                  class="border border-gray-100 rounded-lg p-4 hover:border-primary/30 transition-colors"
+                >
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <p class="font-medium">张雨晴 (工号: CS-00215)</p>
+                      <p class="text-sm text-gray-500 mt-1">第二班组 · 15分钟47秒</p>
+                    </div>
+                    <span class="bg-warning/10 text-warning text-xs px-2 py-1 rounded-full"
+                      >待处理</span
+                    >
+                  </div>
+                  <div class="mt-3 flex justify-between items-center">
+                    <div class="flex space-x-2">
+                      <button class="btn-primary text-sm px-3 py-1">质检</button>
+                      <button class="btn-secondary text-sm px-3 py-1">详情</button>
+                    </div>
+                    <p class="text-xs text-gray-500">8小时前</p>
+                  </div>
+                </div>
+
+                <div
+                  class="border border-gray-100 rounded-lg p-4 hover:border-primary/30 transition-colors"
+                >
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <p class="font-medium">赵建国 (工号: CS-00176)</p>
+                      <p class="text-sm text-gray-500 mt-1">投诉处理组 · 22分钟18秒</p>
+                    </div>
+                    <span class="bg-warning/10 text-warning text-xs px-2 py-1 rounded-full"
+                      >待处理</span
+                    >
+                  </div>
+                  <div class="mt-3 flex justify-between items-center">
+                    <div class="flex space-x-2">
+                      <button class="btn-primary text-sm px-3 py-1">质检</button>
+                      <button class="btn-secondary text-sm px-3 py-1">详情</button>
+                    </div>
+                    <p class="text-xs text-gray-500">12小时前</p>
+                  </div>
+                </div>
+              </div>
+            </div> -->
+          </div>
+        </div>
+
+        <!-- 员工管理页面 -->
+        <div id="employee-page" class="page-content hidden fade-in">
+          <div class="mb-6">
+            <h3 class="text-[clamp(1.5rem,3vw,2rem)] font-bold">员工管理</h3>
+            <p class="text-gray-500 mt-1">管理客服人员信息及质检数据</p>
+          </div>
+
+          <!-- 员工列表 -->
+          <div id="employee-list" class="bg-white rounded-lg p-6 card-shadow mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+              <h4 class="font-semibold">员工列表</h4>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative">
+                  <input
+                    type="text"
+                    placeholder="搜索员工..."
+                    class="pl-9 pr-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm w-full sm:w-64"
+                  />
+                  <i
+                    class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+                  ></i>
+                </div>
+                <button id="add-employee-btn" class="btn-primary flex items-center justify-center">
+                  <i class="fa fa-plus mr-2"></i> 添加员工
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="min-w-full">
+                <thead>
+                  <tr class="table-header">
+                    <th class="py-3 px-4 text-left text-sm">工号</th>
+                    <th class="py-3 px-4 text-left text-sm">姓名</th>
+                    <th class="py-3 px-4 text-left text-sm">班组</th>
+                    <th class="py-3 px-4 text-left text-sm">入职日期</th>
+                    <th class="py-3 px-4 text-left text-sm">平均分</th>
+                    <th class="py-3 px-4 text-left text-sm">合格率</th>
+                    <th class="py-3 px-4 text-left text-sm">总通话量</th>
+                    <th class="py-3 px-4 text-left text-sm">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">CS-00123</td>
+                    <td class="py-3 px-4 text-sm">王小明</td>
+                    <td class="py-3 px-4 text-sm">第一班组</td>
+                    <td class="py-3 px-4 text-sm">2022-03-15</td>
+                    <td class="py-3 px-4 text-sm text-success">92.3</td>
+                    <td class="py-3 px-4 text-sm text-success">96.7%</td>
+                    <td class="py-3 px-4 text-sm">128</td>
+                    <td class="py-3 px-4 text-sm">
+                      <div class="flex space-x-2">
+                        <button
+                          class="text-primary hover:text-primary/80 view-employee"
+                          title="查看详情"
+                          data-id="CS-00123"
+                        >
+                          <i class="fa fa-eye"></i>
+                        </button>
+                        <button
+                          class="text-warning hover:text-warning/80 edit-employee"
+                          title="编辑"
+                          data-id="CS-00123"
+                        >
+                          <i class="fa fa-pencil"></i>
+                        </button>
+                        <button
+                          class="text-danger hover:text-danger/80 delete-employee"
+                          title="删除"
+                          data-id="CS-00123"
+                        >
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">CS-00089</td>
+                    <td class="py-3 px-4 text-sm">李小华</td>
+                    <td class="py-3 px-4 text-sm">第四班组</td>
+                    <td class="py-3 px-4 text-sm">2021-11-23</td>
+                    <td class="py-3 px-4 text-sm text-success">89.5</td>
+                    <td class="py-3 px-4 text-sm text-success">92.4%</td>
+                    <td class="py-3 px-4 text-sm">215</td>
+                    <td class="py-3 px-4 text-sm">
+                      <div class="flex space-x-2">
+                        <button
+                          class="text-primary hover:text-primary/80 view-employee"
+                          title="查看详情"
+                          data-id="CS-00089"
+                        >
+                          <i class="fa fa-eye"></i>
+                        </button>
+                        <button
+                          class="text-warning hover:text-warning/80 edit-employee"
+                          title="编辑"
+                          data-id="CS-00089"
+                        >
+                          <i class="fa fa-pencil"></i>
+                        </button>
+                        <button
+                          class="text-danger hover:text-danger/80 delete-employee"
+                          title="删除"
+                          data-id="CS-00089"
+                        >
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">CS-00215</td>
+                    <td class="py-3 px-4 text-sm">张雨晴</td>
+                    <td class="py-3 px-4 text-sm">第二班组</td>
+                    <td class="py-3 px-4 text-sm">2023-01-05</td>
+                    <td class="py-3 px-4 text-sm text-success">87.6</td>
+                    <td class="py-3 px-4 text-sm text-success">90.2%</td>
+                    <td class="py-3 px-4 text-sm">96</td>
+                    <td class="py-3 px-4 text-sm">
+                      <div class="flex space-x-2">
+                        <button
+                          class="text-primary hover:text-primary/80 view-employee"
+                          title="查看详情"
+                          data-id="CS-00215"
+                        >
+                          <i class="fa fa-eye"></i>
+                        </button>
+                        <button
+                          class="text-warning hover:text-warning/80 edit-employee"
+                          title="编辑"
+                          data-id="CS-00215"
+                        >
+                          <i class="fa fa-pencil"></i>
+                        </button>
+                        <button
+                          class="text-danger hover:text-danger/80 delete-employee"
+                          title="删除"
+                          data-id="CS-00215"
+                        >
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">CS-00176</td>
+                    <td class="py-3 px-4 text-sm">赵建国</td>
+                    <td class="py-3 px-4 text-sm">投诉处理组</td>
+                    <td class="py-3 px-4 text-sm">2020-08-12</td>
+                    <td class="py-3 px-4 text-sm text-warning">82.1</td>
+                    <td class="py-3 px-4 text-sm text-warning">85.3%</td>
+                    <td class="py-3 px-4 text-sm">324</td>
+                    <td class="py-3 px-4 text-sm">
+                      <div class="flex space-x-2">
+                        <button
+                          class="text-primary hover:text-primary/80 view-employee"
+                          title="查看详情"
+                          data-id="CS-00176"
+                        >
+                          <i class="fa fa-eye"></i>
+                        </button>
+                        <button
+                          class="text-warning hover:text-warning/80 edit-employee"
+                          title="编辑"
+                          data-id="CS-00176"
+                        >
+                          <i class="fa fa-pencil"></i>
+                        </button>
+                        <button
+                          class="text-danger hover:text-danger/80 delete-employee"
+                          title="删除"
+                          data-id="CS-00176"
+                        >
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">CS-00054</td>
+                    <td class="py-3 px-4 text-sm">陈静怡</td>
+                    <td class="py-3 px-4 text-sm">第三班组</td>
+                    <td class="py-3 px-4 text-sm">2022-05-28</td>
+                    <td class="py-3 px-4 text-sm text-success">88.7</td>
+                    <td class="py-3 px-4 text-sm text-success">91.5%</td>
+                    <td class="py-3 px-4 text-sm">187</td>
+                    <td class="py-3 px-4 text-sm">
+                      <div class="flex space-x-2">
+                        <button
+                          class="text-primary hover:text-primary/80 view-employee"
+                          title="查看详情"
+                          data-id="CS-00054"
+                        >
+                          <i class="fa fa-eye"></i>
+                        </button>
+                        <button
+                          class="text-warning hover:text-warning/80 edit-employee"
+                          title="编辑"
+                          data-id="CS-00054"
+                        >
+                          <i class="fa fa-pencil"></i>
+                        </button>
+                        <button
+                          class="text-danger hover:text-danger/80 delete-employee"
+                          title="删除"
+                          data-id="CS-00054"
+                        >
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex justify-between items-center mt-6">
+              <p class="text-sm text-gray-500">显示 1 到 5 条，共 28 条</p>
+              <div class="flex space-x-1">
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 text-gray-500 hover:border-primary hover:text-primary disabled:opacity-50"
+                  disabled
+                >
+                  <i class="fa fa-chevron-left text-xs"></i>
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded bg-primary text-white"
+                >
+                  1
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 hover:border-primary hover:text-primary"
+                >
+                  2
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 hover:border-primary hover:text-primary"
+                >
+                  3
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 hover:border-primary hover:text-primary"
+                >
+                  4
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 hover:border-primary hover:text-primary"
+                >
+                  5
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 text-gray-500 hover:border-primary hover:text-primary"
+                >
+                  <i class="fa fa-chevron-right text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 添加员工表单 -->
+          <div
+            id="add-employee-form-container"
+            class="hidden bg-white rounded-lg p-6 card-shadow mb-6"
+          >
+            <div class="flex items-center justify-between mb-6">
+              <h4 class="font-semibold text-lg" id="form-title">添加新员工</h4>
+              <button id="back-to-list" class="text-gray-500 hover:text-gray-700">
+                <i class="fa fa-times"></i>
+              </button>
+            </div>
+
+            <form id="employee-form" class="space-y-6">
+              <input type="hidden" id="employee-id-hidden" name="id" />
+
+              <!-- 基本信息 -->
+              <div class="border-b pb-6">
+                <h5 class="font-medium text-gray-700 mb-4">基本信息</h5>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label for="employee-name" class="block text-sm font-medium text-gray-700 mb-1"
+                      >姓名 <span class="text-red-500">*</span></label
+                    >
+                    <input
+                      type="text"
+                      id="employee-name"
+                      name="name"
+                      required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                      placeholder="请输入员工姓名"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="employee-code" class="block text-sm font-medium text-gray-700 mb-1"
+                      >工号 <span class="text-red-500">*</span></label
+                    >
+                    <input
+                      type="text"
+                      id="employee-code"
+                      name="code"
+                      required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                      placeholder="例如: CS-00XXX"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="employee-email" class="block text-sm font-medium text-gray-700 mb-1"
+                      >邮箱</label
+                    >
+                    <input
+                      type="email"
+                      id="employee-email"
+                      name="email"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                      placeholder="请输入员工邮箱"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="employee-phone" class="block text-sm font-medium text-gray-700 mb-1"
+                      >手机号码 <span class="text-red-500">*</span></label
+                    >
+                    <input
+                      type="tel"
+                      id="employee-phone"
+                      name="phone"
+                      required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                      placeholder="请输入手机号码"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      for="employee-gender"
+                      class="block text-sm font-medium text-gray-700 mb-1"
+                      >性别</label
+                    >
+                    <select
+                      id="employee-gender"
+                      name="gender"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                    >
+                      <option value="">请选择</option>
+                      <option value="男">男</option>
+                      <option value="女">女</option>
+                      <option value="其他">其他</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      for="employee-birthday"
+                      class="block text-sm font-medium text-gray-700 mb-1"
+                      >出生日期</label
+                    >
+                    <input
+                      type="date"
+                      id="employee-birthday"
+                      name="birthday"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 工作信息 -->
+              <div class="border-b pb-6">
+                <h5 class="font-medium text-gray-700 mb-4">工作信息</h5>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label for="employee-team" class="block text-sm font-medium text-gray-700 mb-1"
+                      >所属班组 <span class="text-red-500">*</span></label
+                    >
+                    <select
+                      id="employee-team"
+                      name="team"
+                      required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                    >
+                      <option value="">请选择班组</option>
+                      <option value="第一班组">第一班组</option>
+                      <option value="第二班组">第二班组</option>
+                      <option value="第三班组">第三班组</option>
+                      <option value="第四班组">第四班组</option>
+                      <option value="投诉处理组">投诉处理组</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      for="employee-position"
+                      class="block text-sm font-medium text-gray-700 mb-1"
+                      >职位 <span class="text-red-500">*</span></label
+                    >
+                    <input
+                      type="text"
+                      id="employee-position"
+                      name="position"
+                      required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                      placeholder="请输入职位名称"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      for="employee-hire-date"
+                      class="block text-sm font-medium text-gray-700 mb-1"
+                      >入职日期 <span class="text-red-500">*</span></label
+                    >
+                    <input
+                      type="date"
+                      id="employee-hire-date"
+                      name="hireDate"
+                      required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      for="employee-manager"
+                      class="block text-sm font-medium text-gray-700 mb-1"
+                      >直属上级</label
+                    >
+                    <select
+                      id="employee-manager"
+                      name="manager"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                    >
+                      <option value="">无</option>
+                      <option value="CS-00001">张经理 (客服总监)</option>
+                      <option value="CS-00002">李主管 (售前部门)</option>
+                      <option value="CS-00003">王主管 (售后部门)</option>
+                    </select>
+                  </div>
+
+                  <div class="md:col-span-2">
+                    <label
+                      for="employee-remark"
+                      class="block text-sm font-medium text-gray-700 mb-1"
+                      >备注</label
+                    >
+                    <textarea
+                      id="employee-remark"
+                      name="remark"
+                      rows="3"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                      placeholder="请输入备注信息"
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 账户信息 -->
+              <div>
+                <h5 class="font-medium text-gray-700 mb-4">账户信息</h5>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label
+                      for="employee-username"
+                      class="block text-sm font-medium text-gray-700 mb-1"
+                      >登录账号 <span class="text-red-500">*</span></label
+                    >
+                    <input
+                      type="text"
+                      id="employee-username"
+                      name="username"
+                      required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                      placeholder="设置登录账号"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="employee-role" class="block text-sm font-medium text-gray-700 mb-1"
+                      >角色 <span class="text-red-500">*</span></label
+                    >
+                    <select
+                      id="employee-role"
+                      name="role"
+                      required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                    >
+                      <option value="">请选择角色</option>
+                      <option value="admin">管理员</option>
+                      <option value="supervisor">主管</option>
+                      <option value="staff" selected>客服人员</option>
+                      <option value="trainee">实习生</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 操作按钮 -->
+              <div class="flex justify-end space-x-3 pt-4">
+                <button type="button" id="cancel-btn" class="btn-secondary">取消</button>
+                <button type="submit" class="btn-primary">
+                  <i class="fa fa-save mr-2"></i> 保存
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 员工详情弹窗 -->
+          <div
+            id="employee-detail-modal"
+            class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4"
+          >
+            <div class="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] flex flex-col">
+              <div class="p-6 border-b flex justify-between items-center">
+                <h3 class="text-xl font-semibold">员工详情</h3>
+                <button id="close-detail-modal" class="text-gray-500 hover:text-gray-700">
+                  <i class="fa fa-times"></i>
+                </button>
+              </div>
+
+              <div class="p-6 overflow-y-auto flex-1">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">工号</p>
+                    <p class="font-medium" id="detail-code">CS-00123</p>
+                  </div>
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">姓名</p>
+                    <p class="font-medium" id="detail-name">王小明</p>
+                  </div>
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">所属班组</p>
+                    <p class="font-medium" id="detail-team">第一班组</p>
+                  </div>
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">职位</p>
+                    <p class="font-medium" id="detail-position">客服专员</p>
+                  </div>
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">入职日期</p>
+                    <p class="font-medium" id="detail-hire-date">2022-03-15</p>
+                  </div>
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">直属上级</p>
+                    <p class="font-medium" id="detail-manager">李主管</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">手机号码</p>
+                    <p class="font-medium" id="detail-phone">138****5678</p>
+                  </div>
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">邮箱</p>
+                    <p class="font-medium" id="detail-email">wangxm@example.com</p>
+                  </div>
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">性别</p>
+                    <p class="font-medium" id="detail-gender">男</p>
+                  </div>
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">出生日期</p>
+                    <p class="font-medium" id="detail-birthday">1995-08-12</p>
+                  </div>
+                </div>
+
+                <div class="mb-6">
+                  <h4 class="font-medium mb-3">质检数据统计</h4>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-gray-bg rounded-lg p-4 text-center">
+                      <p class="text-sm text-gray-500">平均得分</p>
+                      <p class="text-2xl font-bold text-success mt-2" id="detail-score">92.3</p>
+                    </div>
+                    <div class="bg-gray-bg rounded-lg p-4 text-center">
+                      <p class="text-sm text-gray-500">合格率</p>
+                      <p class="text-2xl font-bold text-success mt-2" id="detail-pass-rate">
+                        96.7%
+                      </p>
+                    </div>
+                    <div class="bg-gray-bg rounded-lg p-4 text-center">
+                      <p class="text-sm text-gray-500">总通话量</p>
+                      <p class="text-2xl font-bold mt-2" id="detail-call-count">128</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 class="font-medium mb-3">备注信息</h4>
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="text-sm" id="detail-remark">
+                      该员工表现优秀，多次获得客户好评，可作为团队榜样。
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-6 border-t flex justify-end space-x-3">
+                <button id="close-detail-btn" class="btn-secondary">关闭</button>
+                <button id="edit-from-detail-btn" class="btn-primary">
+                  <i class="fa fa-edit mr-2"></i> 编辑
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <script>
+          document.addEventListener('DOMContentLoaded', function () {
+            // 获取DOM元素
+            const employeeList = document.getElementById('employee-list')
+            const addEmployeeFormContainer = document.getElementById('add-employee-form-container')
+            const addEmployeeBtn = document.getElementById('add-employee-btn')
+            const backToListBtn = document.getElementById('back-to-list')
+            const cancelBtn = document.getElementById('cancel-btn')
+            const employeeForm = document.getElementById('employee-form')
+            const formTitle = document.getElementById('form-title')
+            const employeeIdHidden = document.getElementById('employee-id-hidden')
+
+            // 员工详情相关元素
+            const employeeDetailModal = document.getElementById('employee-detail-modal')
+            const viewEmployeeBtns = document.querySelectorAll('.view-employee')
+            const closeDetailModal = document.getElementById('close-detail-modal')
+            const closeDetailBtn = document.getElementById('close-detail-btn')
+            const editFromDetailBtn = document.getElementById('edit-from-detail-btn')
+
+            // 编辑和删除按钮
+            const editEmployeeBtns = document.querySelectorAll('.edit-employee')
+            const deleteEmployeeBtns = document.querySelectorAll('.delete-employee')
+
+            // 切换到添加员工表单
+            addEmployeeBtn.addEventListener('click', function () {
+              employeeList.classList.add('hidden')
+              addEmployeeFormContainer.classList.remove('hidden')
+              formTitle.textContent = '添加新员工'
+              employeeForm.reset()
+              employeeIdHidden.value = ''
+            })
+
+            // 返回员工列表
+            function backToList() {
+              addEmployeeFormContainer.classList.add('hidden')
+              employeeList.classList.remove('hidden')
+            }
+
+            backToListBtn.addEventListener('click', backToList)
+            cancelBtn.addEventListener('click', backToList)
+
+            // 表单提交处理
+            employeeForm.addEventListener('submit', function (e) {
+              e.preventDefault()
+
+              // 收集表单数据
+              const formData = new FormData(this)
+              const employeeData = {}
+
+              formData.forEach((value, key) => {
+                employeeData[key] = value
+              })
+
+              // 模拟API请求
+              const isEdit = !!employeeIdHidden.value
+              simulateSaveEmployee(employeeData, isEdit)
+                .then((response) => {
+                  if (response.success) {
+                    showNotification(isEdit ? '员工信息更新成功！' : '员工添加成功！', 'success')
+                    backToList()
+                    // 这里可以添加刷新员工列表的逻辑
+                    refreshEmployeeList()
+                  } else {
+                    showNotification(`操作失败: ${response.message}`, 'error')
+                  }
+                })
+                .catch((error) => {
+                  showNotification(`系统错误: ${error.message}`, 'error')
+                })
+            })
+
+            // 查看员工详情
+            viewEmployeeBtns.forEach((btn) => {
+              btn.addEventListener('click', function () {
+                const employeeId = this.getAttribute('data-id')
+                loadEmployeeDetail(employeeId)
+                employeeDetailModal.classList.remove('hidden')
+                employeeDetailModal.classList.add('flex')
+                document.body.style.overflow = 'hidden'
+              })
+            })
+
+            // 关闭详情弹窗
+            function closeDetailModalFunc() {
+              employeeDetailModal.classList.add('hidden')
+              employeeDetailModal.classList.remove('flex')
+              document.body.style.overflow = ''
+            }
+
+            closeDetailModal.addEventListener('click', closeDetailModalFunc)
+            closeDetailBtn.addEventListener('click', closeDetailModalFunc)
+
+            // 点击弹窗外部关闭
+            employeeDetailModal.addEventListener('click', function (e) {
+              if (e.target === employeeDetailModal) {
+                closeDetailModalFunc()
+              }
+            })
+
+            // 从详情页编辑员工
+            editFromDetailBtn.addEventListener('click', function () {
+              const employeeId = document.getElementById('detail-code').textContent
+              closeDetailModalFunc()
+              editEmployee(employeeId)
+            })
+
+            // 编辑员工
+            editEmployeeBtns.forEach((btn) => {
+              btn.addEventListener('click', function () {
+                const employeeId = this.getAttribute('data-id')
+                editEmployee(employeeId)
+              })
+            })
+
+            // 删除员工
+            deleteEmployeeBtns.forEach((btn) => {
+              btn.addEventListener('click', function () {
+                const employeeId = this.getAttribute('data-id')
+                const employeeName = this.closest('tr').querySelector('td:nth-child(2)').textContent
+
+                if (confirm(`确定要删除员工 ${employeeName} (${employeeId}) 吗？`)) {
+                  // 模拟删除请求
+                  simulateDeleteEmployee(employeeId)
+                    .then((response) => {
+                      if (response.success) {
+                        showNotification('员工删除成功！', 'success')
+                        refreshEmployeeList()
+                      } else {
+                        showNotification(`删除失败: ${response.message}`, 'error')
+                      }
+                    })
+                    .catch((error) => {
+                      showNotification(`系统错误: ${error.message}`, 'error')
+                    })
+                }
+              })
+            })
+
+            // 编辑员工信息
+            function editEmployee(employeeId) {
+              // 加载员工信息并填充表单
+              fetchEmployeeData(employeeId).then((employee) => {
+                if (employee) {
+                  employeeList.classList.add('hidden')
+                  addEmployeeFormContainer.classList.remove('hidden')
+                  formTitle.textContent = '编辑员工信息'
+
+                  // 填充表单数据
+                  employeeIdHidden.value = employee.id
+                  document.getElementById('employee-name').value = employee.name
+                  document.getElementById('employee-code').value = employee.code
+                  document.getElementById('employee-email').value = employee.email || ''
+                  document.getElementById('employee-phone').value = employee.phone
+                  document.getElementById('employee-gender').value = employee.gender || ''
+                  document.getElementById('employee-birthday').value = employee.birthday || ''
+                  document.getElementById('employee-team').value = employee.team
+                  document.getElementById('employee-position').value = employee.position
+                  document.getElementById('employee-hire-date').value = employee.hireDate
+                  document.getElementById('employee-manager').value = employee.manager || ''
+                  document.getElementById('employee-remark').value = employee.remark || ''
+                  document.getElementById('employee-username').value = employee.username
+                  document.getElementById('employee-role').value = employee.role
+                }
+              })
+            }
+
+            // 加载员工详情
+            function loadEmployeeDetail(employeeId) {
+              fetchEmployeeData(employeeId).then((employee) => {
+                if (employee) {
+                  document.getElementById('detail-code').textContent = employee.code
+                  document.getElementById('detail-name').textContent = employee.name
+                  document.getElementById('detail-team').textContent = employee.team
+                  document.getElementById('detail-position').textContent = employee.position
+                  document.getElementById('detail-hire-date').textContent = employee.hireDate
+                  document.getElementById('detail-manager').textContent = getManagerName(
+                    employee.manager,
+                  )
+                  document.getElementById('detail-phone').textContent = employee.phone
+                  document.getElementById('detail-email').textContent = employee.email || '未填写'
+                  document.getElementById('detail-gender').textContent = employee.gender || '未填写'
+                  document.getElementById('detail-birthday').textContent =
+                    employee.birthday || '未填写'
+                  document.getElementById('detail-remark').textContent = employee.remark || '无'
+
+                  // 从表格中获取质检数据
+                  const row = document
+                    .querySelector(`.view-employee[data-id="${employeeId}"]`)
+                    .closest('tr')
+                  document.getElementById('detail-score').textContent =
+                    row.querySelector('td:nth-child(5)').textContent
+                  document.getElementById('detail-pass-rate').textContent =
+                    row.querySelector('td:nth-child(6)').textContent
+                  document.getElementById('detail-call-count').textContent =
+                    row.querySelector('td:nth-child(7)').textContent
+                }
+              })
+            }
+
+            // 模拟获取员工数据
+            function fetchEmployeeData(employeeId) {
+              // 模拟API请求延迟
+              return new Promise((resolve) => {
+                setTimeout(() => {
+                  // 这里应该是从服务器获取数据，这里使用模拟数据
+                  const employees = {
+                    'CS-00123': {
+                      id: 1,
+                      code: 'CS-00123',
+                      name: '王小明',
+                      email: 'wangxm@example.com',
+                      phone: '13812345678',
+                      gender: '男',
+                      birthday: '1995-08-12',
+                      team: '第一班组',
+                      position: '客服专员',
+                      hireDate: '2022-03-15',
+                      manager: 'CS-00002',
+                      remark: '该员工表现优秀，多次获得客户好评，可作为团队榜样。',
+                      username: 'wangxm',
+                      role: 'staff',
+                    },
+                    'CS-00089': {
+                      id: 2,
+                      code: 'CS-00089',
+                      name: '李小华',
+                      email: 'lixh@example.com',
+                      phone: '13987654321',
+                      gender: '女',
+                      birthday: '1998-03-25',
+                      team: '第四班组',
+                      position: '客服专员',
+                      hireDate: '2021-11-23',
+                      manager: 'CS-00003',
+                      remark: '工作认真负责，客户满意度高。',
+                      username: 'lixh',
+                      role: 'staff',
+                    },
+                    // 可以添加更多员工数据...
+                  }
+
+                  resolve(employees[employeeId] || null)
+                }, 500)
+              })
+            }
+
+            // 模拟保存员工数据
+            function simulateSaveEmployee(data, isEdit) {
+              return new Promise((resolve) => {
+                setTimeout(() => {
+                  // 简单验证工号是否已存在（仅针对新增操作）
+                  if (!isEdit) {
+                    const existingIds = ['CS-00123', 'CS-00089', 'CS-00215', 'CS-00176', 'CS-00054']
+                    if (existingIds.includes(data.code)) {
+                      resolve({
+                        success: false,
+                        message: '工号已存在，请使用其他工号',
+                      })
+                      return
+                    }
+                  }
+
+                  resolve({
+                    success: true,
+                    data: {
+                      id: isEdit ? data.id : Date.now(),
+                      ...data,
+                    },
+                  })
+                }, 800)
+              })
+            }
+
+            // 模拟删除员工
+            function simulateDeleteEmployee(employeeId) {
+              return new Promise((resolve) => {
+                setTimeout(() => {
+                  // 简单模拟删除成功
+                  resolve({
+                    success: true,
+                  })
+                }, 500)
+              })
+            }
+
+            // 刷新员工列表（实际项目中应该从服务器重新获取数据）
+            function refreshEmployeeList() {
+              showNotification('员工列表已更新', 'success')
+              // 这里只是模拟刷新效果
+              const tableBody = employeeList.querySelector('tbody')
+              tableBody.classList.add('opacity-50')
+
+              setTimeout(() => {
+                tableBody.classList.remove('opacity-50')
+              }, 500)
+            }
+
+            // 获取经理姓名
+            function getManagerName(managerId) {
+              const managers = {
+                'CS-00001': '张经理 (客服总监)',
+                'CS-00002': '李主管 (售前部门)',
+                'CS-00003': '王主管 (售后部门)',
+                '': '无',
+              }
+
+              return managers[managerId] || '未知'
+            }
+
+            // 显示通知消息
+            function showNotification(message, type = 'info') {
+              // 创建通知元素
+              const notification = document.createElement('div')
+              notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300 ease-in-out translate-x-full`
+
+              // 根据类型设置样式
+              if (type === 'success') {
+                notification.classList.add(
+                  'bg-green-50',
+                  'text-green-800',
+                  'border',
+                  'border-green-200',
+                )
+                notification.innerHTML = `<i class="fa fa-check-circle mr-2"></i>${message}`
+              } else if (type === 'error') {
+                notification.classList.add('bg-red-50', 'text-red-800', 'border', 'border-red-200')
+                notification.innerHTML = `<i class="fa fa-exclamation-circle mr-2"></i>${message}`
+              } else {
+                notification.classList.add(
+                  'bg-blue-50',
+                  'text-blue-800',
+                  'border',
+                  'border-blue-200',
+                )
+                notification.innerHTML = `<i class="fa fa-info-circle mr-2"></i>${message}`
+              }
+
+              // 添加到页面
+              document.body.appendChild(notification)
+
+              // 显示通知
+              setTimeout(() => {
+                notification.classList.remove('translate-x-full')
+                notification.classList.add('translate-x-0')
+              }, 100)
+
+              // 3秒后隐藏通知
+              setTimeout(() => {
+                notification.classList.remove('translate-x-0')
+                notification.classList.add('translate-x-full')
+
+                // 移除元素
+                setTimeout(() => {
+                  document.body.removeChild(notification)
+                }, 300)
+              }, 3000)
+            }
+          })
+        </script>
+
+        <!-- 录音管理页面 -->
+        <div id="recordings-page" class="page-content hidden fade-in">
+          <div class="mb-6">
+            <h3 class="text-[clamp(1.5rem,3vw,2rem)] font-bold">录音管理</h3>
+            <p class="text-gray-500 mt-1">管理所有客服通话录音及质检结果</p>
+          </div>
+
+          <div class="bg-white rounded-lg p-6 card-shadow mb-6">
+            <!-- 搜索和筛选区域 -->
+            <div class="mb-6">
+              <h4 class="font-semibold mb-4">搜索与筛选</h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div>
+                  <label class="block text-sm text-gray-500 mb-1">班组</label>
+                  <select
+                    class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                  >
+                    <option value="">全部班组</option>
+                    <option value="第一班组">第一班组</option>
+                    <option value="第二班组">第二班组</option>
+                    <option value="第三班组">第三班组</option>
+                    <option value="第四班组">第四班组</option>
+                    <option value="投诉处理组">投诉处理组</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm text-gray-500 mb-1">客服姓名</label>
+                  <input
+                    type="text"
+                    placeholder="输入姓名"
+                    class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-sm text-gray-500 mb-1">工号</label>
+                  <input
+                    type="text"
+                    placeholder="输入工号"
+                    class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-sm text-gray-500 mb-1">通话时长</label>
+                  <select
+                    class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                  >
+                    <option value="">全部时长</option>
+                    <option value="0-5">0-5分钟</option>
+                    <option value="5-10">5-10分钟</option>
+                    <option value="10-20">10-20分钟</option>
+                    <option value="20+">20分钟以上</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm text-gray-500 mb-1">质检状态</label>
+                  <select
+                    class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                  >
+                    <option value="">全部状态</option>
+                    <option value="completed">已完成</option>
+                    <option value="pending">未完成</option>
+                    <option value="processing">处理中</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex justify-end mt-4 space-x-3">
+                <button class="btn-secondary"><i class="fa fa-refresh mr-2"></i> 重置</button>
+                <button class="btn-primary"><i class="fa fa-search mr-2"></i> 搜索</button>
+              </div>
+            </div>
+
+            <!-- 录音列表 -->
+            <div class="flex justify-between items-center mb-4">
+              <h4 class="font-semibold">录音列表</h4>
+              <button class="btn-secondary flex items-center" id="export-recordings">
+                <i class="fa fa-download mr-2"></i> 批量导出
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="min-w-full">
+                <thead>
+                  <tr class="table-header">
+                    <th class="py-3 px-4 text-left text-sm">录音ID</th>
+                    <th class="py-3 px-4 text-left text-sm">通话时间</th>
+                    <th class="py-3 px-4 text-left text-sm">时长</th>
+                    <th class="py-3 px-4 text-left text-sm">工号</th>
+                    <th class="py-3 px-4 text-left text-sm">姓名</th>
+                    <th class="py-3 px-4 text-left text-sm">班组</th>
+                    <th class="py-3 px-4 text-left text-sm">语音语调</th>
+                    <th class="py-3 px-4 text-left text-sm">服务态度</th>
+                    <th class="py-3 px-4 text-left text-sm">标准用语</th>
+                    <th class="py-3 px-4 text-left text-sm">业务知识</th>
+                    <th class="py-3 px-4 text-left text-sm">总分</th>
+                    <th class="py-3 px-4 text-left text-sm">质检状态</th>
+                    <th class="py-3 px-4 text-left text-sm">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">REC-20230615-001</td>
+                    <td class="py-3 px-4 text-sm">2023-06-15 09:23:45</td>
+                    <td class="py-3 px-4 text-sm">8分25秒</td>
+                    <td class="py-3 px-4 text-sm">CS-00123</td>
+                    <td class="py-3 px-4 text-sm">王小明</td>
+                    <td class="py-3 px-4 text-sm">第一班组</td>
+                    <td class="py-3 px-4 text-sm">95</td>
+                    <td class="py-3 px-4 text-sm">92</td>
+                    <td class="py-3 px-4 text-sm">88</td>
+                    <td class="py-3 px-4 text-sm">90</td>
+                    <td class="py-3 px-4 text-sm font-medium text-success">91.25</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                        >已完成</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">
+                      <div class="flex space-x-2">
+                        <button
+                          class="text-warning hover:text-warning/80 edit-recording"
+                          title="编辑质检"
+                          data-id="REC-20230615-001"
+                        >
+                          <i class="fa fa-pencil"></i>
+                        </button>
+                        <button
+                          class="text-info hover:text-info/80 download-recording"
+                          title="下载"
+                          data-id="REC-20230615-001"
+                        >
+                          <i class="fa fa-download"></i>
+                        </button>
+                        <button
+                          class="text-danger hover:text-danger/80 delete-recording"
+                          title="删除"
+                          data-id="REC-20230615-001"
+                        >
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">REC-20230615-002</td>
+                    <td class="py-3 px-4 text-sm">2023-06-15 10:12:33</td>
+                    <td class="py-3 px-4 text-sm">12分18秒</td>
+                    <td class="py-3 px-4 text-sm">CS-00089</td>
+                    <td class="py-3 px-4 text-sm">李小华</td>
+                    <td class="py-3 px-4 text-sm">第四班组</td>
+                    <td class="py-3 px-4 text-sm">88</td>
+                    <td class="py-3 px-4 text-sm">90</td>
+                    <td class="py-3 px-4 text-sm">85</td>
+                    <td class="py-3 px-4 text-sm">87</td>
+                    <td class="py-3 px-4 text-sm font-medium text-success">87.50</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                        >已完成</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">
+                      <div class="flex space-x-2">
+                        <button
+                          class="text-warning hover:text-warning/80 edit-recording"
+                          title="编辑质检"
+                          data-id="REC-20230615-002"
+                        >
+                          <i class="fa fa-pencil"></i>
+                        </button>
+                        <button
+                          class="text-info hover:text-info/80 download-recording"
+                          title="下载"
+                          data-id="REC-20230615-002"
+                        >
+                          <i class="fa fa-download"></i>
+                        </button>
+                        <button
+                          class="text-danger hover:text-danger/80 delete-recording"
+                          title="删除"
+                          data-id="REC-20230615-002"
+                        >
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">REC-20230615-003</td>
+                    <td class="py-3 px-4 text-sm">2023-06-15 11:05:17</td>
+                    <td class="py-3 px-4 text-sm">5分42秒</td>
+                    <td class="py-3 px-4 text-sm">CS-00215</td>
+                    <td class="py-3 px-4 text-sm">张雨晴</td>
+                    <td class="py-3 px-4 text-sm">第二班组</td>
+                    <td class="py-3 px-4 text-sm">-</td>
+                    <td class="py-3 px-4 text-sm">-</td>
+                    <td class="py-3 px-4 text-sm">-</td>
+                    <td class="py-3 px-4 text-sm">-</td>
+                    <td class="py-3 px-4 text-sm font-medium">-</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-warning/10 text-warning text-xs px-2 py-0.5 rounded-full"
+                        >未完成</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">
+                      <div class="flex space-x-2">
+                        <button
+                          class="text-primary hover:text-primary/80 start-quality-check"
+                          title="开始质检"
+                          data-id="REC-20230615-003"
+                        >
+                          <i class="fa fa-check-circle"></i>
+                        </button>
+                        <button
+                          class="text-info hover:text-info/80 download-recording"
+                          title="下载"
+                          data-id="REC-20230615-003"
+                        >
+                          <i class="fa fa-download"></i>
+                        </button>
+                        <button
+                          class="text-danger hover:text-danger/80 delete-recording"
+                          title="删除"
+                          data-id="REC-20230615-003"
+                        >
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">REC-20230615-004</td>
+                    <td class="py-3 px-4 text-sm">2023-06-15 14:32:09</td>
+                    <td class="py-3 px-4 text-sm">22分15秒</td>
+                    <td class="py-3 px-4 text-sm">CS-00176</td>
+                    <td class="py-3 px-4 text-sm">赵建国</td>
+                    <td class="py-3 px-4 text-sm">投诉处理组</td>
+                    <td class="py-3 px-4 text-sm">-</td>
+                    <td class="py-3 px-4 text-sm">-</td>
+                    <td class="py-3 px-4 text-sm">-</td>
+                    <td class="py-3 px-4 text-sm">-</td>
+                    <td class="py-3 px-4 text-sm font-medium">-</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-info/10 text-info text-xs px-2 py-0.5 rounded-full"
+                        >处理中</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">
+                      <div class="flex space-x-2">
+                        <button
+                          class="text-gray-400 cursor-not-allowed"
+                          title="处理中，无法编辑"
+                          disabled
+                        >
+                          <i class="fa fa-pencil"></i>
+                        </button>
+                        <button
+                          class="text-info hover:text-info/80 download-recording"
+                          title="下载"
+                          data-id="REC-20230615-004"
+                        >
+                          <i class="fa fa-download"></i>
+                        </button>
+                        <button
+                          class="text-danger hover:text-danger/80 delete-recording"
+                          title="删除"
+                          data-id="REC-20230615-004"
+                        >
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">REC-20230615-005</td>
+                    <td class="py-3 px-4 text-sm">2023-06-15 16:47:52</td>
+                    <td class="py-3 px-4 text-sm">15分33秒</td>
+                    <td class="py-3 px-4 text-sm">CS-00054</td>
+                    <td class="py-3 px-4 text-sm">陈静怡</td>
+                    <td class="py-3 px-4 text-sm">第三班组</td>
+                    <td class="py-3 px-4 text-sm">89</td>
+                    <td class="py-3 px-4 text-sm">92</td>
+                    <td class="py-3 px-4 text-sm">87</td>
+                    <td class="py-3 px-4 text-sm">85</td>
+                    <td class="py-3 px-4 text-sm font-medium text-success">88.25</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                        >已完成</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">
+                      <div class="flex space-x-2">
+                        <button
+                          class="text-warning hover:text-warning/80 edit-recording"
+                          title="编辑质检"
+                          data-id="REC-20230615-005"
+                        >
+                          <i class="fa fa-pencil"></i>
+                        </button>
+                        <button
+                          class="text-info hover:text-info/80 download-recording"
+                          title="下载"
+                          data-id="REC-20230615-005"
+                        >
+                          <i class="fa fa-download"></i>
+                        </button>
+                        <button
+                          class="text-danger hover:text-danger/80 delete-recording"
+                          title="删除"
+                          data-id="REC-20230615-005"
+                        >
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex justify-between items-center mt-6">
+              <p class="text-sm text-gray-500">显示 1 到 5 条，共 128 条</p>
+              <div class="flex space-x-1">
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 text-gray-500 hover:border-primary hover:text-primary disabled:opacity-50"
+                  disabled
+                >
+                  <i class="fa fa-chevron-left text-xs"></i>
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded bg-primary text-white"
+                >
+                  1
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 hover:border-primary hover:text-primary"
+                >
+                  2
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 hover:border-primary hover:text-primary"
+                >
+                  3
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 hover:border-primary hover:text-primary"
+                >
+                  4
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 hover:border-primary hover:text-primary"
+                >
+                  5
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 text-gray-500 hover:border-primary hover:text-primary"
+                >
+                  <i class="fa fa-chevron-right text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <script>
+          // 录音管理页面交互逻辑
+          document.addEventListener('DOMContentLoaded', function () {
+            // 获取相关DOM元素
+            const deleteButtons = document.querySelectorAll('.delete-recording')
+            const editButtons = document.querySelectorAll('.edit-recording')
+            const downloadButtons = document.querySelectorAll('.download-recording')
+            const startCheckButtons = document.querySelectorAll('.start-quality-check')
+
+            // 删除录音确认
+            deleteButtons.forEach((button) => {
+              button.addEventListener('click', function () {
+                const recordingId = this.getAttribute('data-id')
+                if (confirm(`确定要删除录音 ${recordingId} 吗？此操作不可恢复。`)) {
+                  // 模拟删除操作
+                  simulateDeleteRecording(recordingId).then((success) => {
+                    if (success) {
+                      showNotification(`录音 ${recordingId} 已成功删除`, 'success')
+                      // 从DOM中移除对应的行
+                      this.closest('tr').remove()
+                    } else {
+                      showNotification('删除失败，请稍后重试', 'error')
+                    }
+                  })
+                }
+              })
+            })
+
+            // 编辑质检结果
+            editButtons.forEach((button) => {
+              button.addEventListener('click', function () {
+                const recordingId = this.getAttribute('data-id')
+                // 跳转到质检编辑页面或打开编辑模态框
+                alert(`正在打开录音 ${recordingId} 的质检编辑界面`)
+                // 实际应用中这里会跳转到对应的质检页面
+                // window.location.href = `#quality-check?recording=${recordingId}`;
+              })
+            })
+
+            // 下载录音
+            downloadButtons.forEach((button) => {
+              button.addEventListener('click', function () {
+                const recordingId = this.getAttribute('data-id')
+                showNotification(`开始下载录音 ${recordingId}`, 'info')
+                // 模拟下载操作
+                simulateDownloadRecording(recordingId)
+              })
+            })
+
+            // 开始质检
+            startCheckButtons.forEach((button) => {
+              button.addEventListener('click', function () {
+                const recordingId = this.getAttribute('data-id')
+                // 跳转到质检页面
+                alert(`开始对录音 ${recordingId} 进行质检`)
+                // 实际应用中这里会跳转到对应的质检页面
+                // window.location.href = `#quality-check?recording=${recordingId}`;
+              })
+            })
+
+            // 模拟删除录音
+            function simulateDeleteRecording(recordingId) {
+              return new Promise((resolve) => {
+                // 模拟API请求延迟
+                setTimeout(() => {
+                  resolve(true) // 模拟删除成功
+                }, 800)
+              })
+            }
+
+            // 模拟下载录音
+            function simulateDownloadRecording(recordingId) {
+              // 实际应用中这里会调用下载API
+              console.log(`Downloading recording: ${recordingId}`)
+            }
+
+            // 显示通知消息
+            function showNotification(message, type = 'info') {
+              // 创建通知元素
+              const notification = document.createElement('div')
+              notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300 ease-in-out translate-x-full`
+
+              // 根据类型设置样式
+              if (type === 'success') {
+                notification.classList.add(
+                  'bg-green-50',
+                  'text-green-800',
+                  'border',
+                  'border-green-200',
+                )
+                notification.innerHTML = `<i class="fa fa-check-circle mr-2"></i>${message}`
+              } else if (type === 'error') {
+                notification.classList.add('bg-red-50', 'text-red-800', 'border', 'border-red-200')
+                notification.innerHTML = `<i class="fa fa-exclamation-circle mr-2"></i>${message}`
+              } else {
+                notification.classList.add(
+                  'bg-blue-50',
+                  'text-blue-800',
+                  'border',
+                  'border-blue-200',
+                )
+                notification.innerHTML = `<i class="fa fa-info-circle mr-2"></i>${message}`
+              }
+
+              // 添加到页面
+              document.body.appendChild(notification)
+
+              // 显示通知
+              setTimeout(() => {
+                notification.classList.remove('translate-x-full')
+                notification.classList.add('translate-x-0')
+              }, 100)
+
+              // 3秒后隐藏通知
+              setTimeout(() => {
+                notification.classList.remove('translate-x-0')
+                notification.classList.add('translate-x-full')
+
+                // 移除元素
+                setTimeout(() => {
+                  document.body.removeChild(notification)
+                }, 300)
+              }, 3000)
+            }
+          })
+        </script>
+
+        <!-- 录音详情页面 -->
+        <div id="recording-detail-page" class="page-content hidden fade-in">
+          <div class="mb-6">
+            <div class="flex items-center">
+              <button id="back-to-recordings" class="mr-4 text-gray-500 hover:text-gray-700">
+                <i class="fa fa-arrow-left"></i>
+              </button>
+              <h3 class="text-[clamp(1.5rem,3vw,2rem)] font-bold">录音详情</h3>
+            </div>
+            <p class="text-gray-500 mt-1">
+              录音ID: <span id="detail-recording-id">REC-20230615-001</span>
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <!-- 录音信息 -->
+            <div class="bg-white rounded-lg p-6 card-shadow lg:col-span-1">
+              <h4 class="font-semibold mb-4 pb-2 border-b">录音信息</h4>
+
+              <div class="space-y-4">
+                <div>
+                  <p class="text-sm text-gray-500">通话时间</p>
+                  <p class="font-medium">2023-06-15 09:23:45</p>
+                </div>
+
+                <div>
+                  <p class="text-sm text-gray-500">通话时长</p>
+                  <p class="font-medium">8分25秒</p>
+                </div>
+
+                <div>
+                  <p class="text-sm text-gray-500">客服信息</p>
+                  <p class="font-medium">王小明 (CS-00123)</p>
+                  <p class="text-sm text-gray-500">第一班组</p>
+                </div>
+
+                <div>
+                  <p class="text-sm text-gray-500">客户信息</p>
+                  <p class="font-medium">匿名客户</p>
+                  <p class="text-sm text-gray-500">手机号: 138****5678</p>
+                </div>
+
+                <div class="pt-2">
+                  <button class="btn-primary w-full flex items-center justify-center">
+                    <i class="fa fa-play mr-2"></i> 播放录音
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <button class="btn-secondary w-full flex items-center justify-center">
+                    <i class="fa fa-download mr-2"></i> 下载录音
+                  </button>
+                  <button class="btn-secondary w-full flex items-center justify-center">
+                    <i class="fa fa-edit mr-2"></i> 编辑评分
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 质检结果 -->
+            <div class="bg-white rounded-lg p-6 card-shadow lg:col-span-2">
+              <h4 class="font-semibold mb-4 pb-2 border-b">质检结果</h4>
+
+              <div class="mb-6">
+                <div class="flex justify-between items-center mb-4">
+                  <p class="text-lg font-medium">总体评分</p>
+                  <div class="text-3xl font-bold text-success">91.25</div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                  <div class="bg-gray-bg rounded-lg p-4 text-center">
+                    <p class="text-sm text-gray-500">语音语调</p>
+                    <p class="text-2xl font-bold mt-2">95</p>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                      <div class="bg-success h-2 rounded-full" style="width: 95%"></div>
+                    </div>
+                  </div>
+
+                  <div class="bg-gray-bg rounded-lg p-4 text-center">
+                    <p class="text-sm text-gray-500">服务态度</p>
+                    <p class="text-2xl font-bold mt-2">92</p>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                      <div class="bg-success h-2 rounded-full" style="width: 92%"></div>
+                    </div>
+                  </div>
+
+                  <div class="bg-gray-bg rounded-lg p-4 text-center">
+                    <p class="text-sm text-gray-500">标准用语</p>
+                    <p class="text-2xl font-bold mt-2">88</p>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                      <div class="bg-success h-2 rounded-full" style="width: 88%"></div>
+                    </div>
+                  </div>
+
+                  <div class="bg-gray-bg rounded-lg p-4 text-center">
+                    <p class="text-sm text-gray-500">业务知识</p>
+                    <p class="text-2xl font-bold mt-2">90</p>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                      <div class="bg-success h-2 rounded-full" style="width: 90%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 录音转写文本 -->
+              <div>
+                <h4 class="font-semibold mb-4">录音转写文本</h4>
+                <div class="bg-gray-bg rounded-lg p-4 max-h-96 overflow-y-auto">
+                  <div class="mb-4">
+                    <div class="flex items-center mb-1">
+                      <span class="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full"
+                        >客户</span
+                      >
+                      <span class="text-xs text-gray-500 ml-2">09:23:45</span>
+                    </div>
+                    <p class="text-sm ml-6">你好，我想咨询一下你们最新推出的那个套餐</p>
+                  </div>
+
+                  <div class="mb-4">
+                    <div class="flex items-center mb-1">
+                      <span class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                        >客服</span
+                      >
+                      <span class="text-xs text-gray-500 ml-2">09:23:58</span>
+                    </div>
+                    <p class="text-sm ml-6">
+                      您好，很高兴为您服务！我们最新推出的是5G畅享套餐，包含100GB流量和500分钟通话，请问您想了解哪些方面呢？
+                    </p>
+                  </div>
+
+                  <div class="mb-4">
+                    <div class="flex items-center mb-1">
+                      <span class="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full"
+                        >客户</span
+                      >
+                      <span class="text-xs text-gray-500 ml-2">09:24:15</span>
+                    </div>
+                    <p class="text-sm ml-6">
+                      这个套餐多少钱一个月啊？和我现在用的套餐比有什么优势吗？
+                    </p>
+                  </div>
+
+                  <div class="mb-4">
+                    <div class="flex items-center mb-1">
+                      <span class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                        >客服</span
+                      >
+                      <span class="text-xs text-gray-500 ml-2">09:24:30</span>
+                    </div>
+                    <p class="text-sm ml-6">
+                      这个套餐每月是99元，相比您现在使用的79元套餐，流量增加了40GB，通话时长增加了200分钟，而且还包含了免费的宽带服务，非常划算。
+                    </p>
+                  </div>
+
+                  <div class="mb-4">
+                    <div class="flex items-center mb-1">
+                      <span class="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full"
+                        >客户</span
+                      >
+                      <span class="text-xs text-gray-500 ml-2">09:25:02</span>
+                    </div>
+                    <p class="text-sm ml-6">
+                      那办理这个套餐需要什么手续吗？可以网上办理还是必须去营业厅？
+                    </p>
+                  </div>
+
+                  <div class="mb-4">
+                    <div class="flex items-center mb-1">
+                      <span class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                        >客服</span
+                      >
+                      <span class="text-xs text-gray-500 ml-2">09:25:18</span>
+                    </div>
+                    <p class="text-sm ml-6">
+                      您可以直接在我们的APP上办理，也可以通过我们的官网办理，不需要去营业厅。办理过程非常简单，大概只需要3分钟。需要我现在指导您操作吗？
+                    </p>
+                  </div>
+
+                  <!-- 更多对话内容 -->
+                  <div class="mb-4">
+                    <div class="flex items-center mb-1">
+                      <span class="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full"
+                        >客户</span
+                      >
+                      <span class="text-xs text-gray-500 ml-2">09:25:45</span>
+                    </div>
+                    <p class="text-sm ml-6">
+                      好的，那我现在就在APP上操作吧，有什么问题我再打电话过来咨询。
+                    </p>
+                  </div>
+
+                  <div>
+                    <div class="flex items-center mb-1">
+                      <span class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                        >客服</span
+                      >
+                      <span class="text-xs text-gray-500 ml-2">09:26:00</span>
+                    </div>
+                    <p class="text-sm ml-6">
+                      好的，感谢您的来电，如果在办理过程中有任何问题，欢迎随时联系我们。祝您生活愉快，再见！
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 质检分析 -->
+          <div class="bg-white rounded-lg p-6 card-shadow mb-6">
+            <h4 class="font-semibold mb-4">AI质检分析</h4>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h5 class="font-medium mb-3">优点分析</h5>
+                <ul class="space-y-2 text-sm">
+                  <li class="flex items-start">
+                    <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                    <span>客服使用了标准问候语，态度热情友好</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                    <span>业务知识掌握扎实，能够准确回答客户问题</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                    <span>语音语调适中，表达清晰，客户易于理解</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                    <span>能够主动提供帮助，引导客户完成办理流程</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h5 class="font-medium mb-3">改进建议</h5>
+                <ul class="space-y-2 text-sm">
+                  <li class="flex items-start">
+                    <i class="fa fa-exclamation-circle text-warning mt-1 mr-2"></i>
+                    <span>可以更详细地介绍套餐与客户当前套餐的对比优势</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-exclamation-circle text-warning mt-1 mr-2"></i>
+                    <span>在客户提出问题后，可以更快地回应，减少等待时间</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fa fa-exclamation-circle text-warning mt-1 mr-2"></i>
+                    <span>结束通话前可以主动询问客户是否有其他需求</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="mt-6">
+              <h5 class="font-medium mb-3">关键词检测</h5>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="bg-success/10 text-success text-xs px-3 py-1 rounded-full flex items-center"
+                >
+                  您好 <span class="ml-1 bg-white text-xs px-1 rounded">2次</span>
+                </span>
+                <span
+                  class="bg-success/10 text-success text-xs px-3 py-1 rounded-full flex items-center"
+                >
+                  感谢 <span class="ml-1 bg-white text-xs px-1 rounded">1次</span>
+                </span>
+                <span
+                  class="bg-success/10 text-success text-xs px-3 py-1 rounded-full flex items-center"
+                >
+                  再见 <span class="ml-1 bg-white text-xs px-1 rounded">1次</span>
+                </span>
+                <span
+                  class="bg-warning/10 text-warning text-xs px-3 py-1 rounded-full flex items-center"
+                >
+                  不知道 <span class="ml-1 bg-white text-xs px-1 rounded">0次</span>
+                </span>
+                <span
+                  class="bg-warning/10 text-warning text-xs px-3 py-1 rounded-full flex items-center"
+                >
+                  不清楚 <span class="ml-1 bg-white text-xs px-1 rounded">0次</span>
+                </span>
+                <span
+                  class="bg-danger/10 text-danger text-xs px-3 py-1 rounded-full flex items-center"
+                >
+                  投诉 <span class="ml-1 bg-white text-xs px-1 rounded">0次</span>
+                </span>
+                <span
+                  class="bg-danger/10 text-danger text-xs px-3 py-1 rounded-full flex items-center"
+                >
+                  差评 <span class="ml-1 bg-white text-xs px-1 rounded">0次</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 录音上传页面 -->
+        <div id="upload-page" class="page-content hidden fade-in">
+          <div class="mb-6">
+            <h3 class="text-[clamp(1.5rem,3vw,2rem)] font-bold">录音上传</h3>
+            <p class="text-gray-500 mt-1">上传客服通话录音进行AI质检</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 上传区域 -->
+            <div class="lg:col-span-2">
+              <div class="bg-white rounded-lg p-6 card-shadow mb-6">
+                <h4 class="font-semibold mb-4">上传录音文件</h4>
+
+                <div
+                  class="border-2 border-dashed border-gray-300 rounded-lg p-10 text-center hover:border-primary transition-colors"
+                  id="upload-area"
+                >
+                  <div
+                    class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary mx-auto mb-4"
+                  >
+                    <i class="fa fa-cloud-upload fa-2x"></i>
+                  </div>
+                  <h5 class="font-medium mb-2">拖放文件到此处上传</h5>
+                  <p class="text-sm text-gray-500 mb-4">支持单个文件、多个文件或压缩包上传</p>
+                  <p class="text-sm text-gray-500 mb-6">支持格式: mp3, wav, flac, zip, rar</p>
+                  <label class="btn-primary cursor-pointer inline-flex items-center">
+                    <i class="fa fa-folder-open mr-2"></i> 选择文件
+                    <input type="file" multiple accept=".mp3,.wav,.flac,.zip,.rar" class="hidden" />
+                  </label>
+                </div>
+
+                <!-- 上传列表 -->
+                <div id="upload-list" class="mt-6 hidden">
+                  <h5 class="font-medium mb-3">上传中</h5>
+                  <div class="space-y-4">
+                    <div class="border border-gray-200 rounded-lg p-3">
+                      <div class="flex justify-between items-center mb-2">
+                        <div class="flex items-center">
+                          <i class="fa fa-file-audio-o text-primary mr-2"></i>
+                          <p class="text-sm truncate max-w-md">20230615_092345_王小明.mp3</p>
+                        </div>
+                        <span class="text-sm text-gray-500">4.2MB</span>
+                      </div>
+                      <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-primary h-2 rounded-full" style="width: 65%"></div>
+                      </div>
+                      <div class="flex justify-between items-center mt-1">
+                        <span class="text-xs text-gray-500">65%</span>
+                        <span class="text-xs text-gray-500">00:45 剩余</span>
+                      </div>
+                    </div>
+
+                    <div class="border border-gray-200 rounded-lg p-3">
+                      <div class="flex justify-between items-center mb-2">
+                        <div class="flex items-center">
+                          <i class="fa fa-file-audio-o text-primary mr-2"></i>
+                          <p class="text-sm truncate max-w-md">20230615_101233_李小华.mp3</p>
+                        </div>
+                        <span class="text-sm text-gray-500">3.8MB</span>
+                      </div>
+                      <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-primary h-2 rounded-full" style="width: 32%"></div>
+                      </div>
+                      <div class="flex justify-between items-center mt-1">
+                        <span class="text-xs text-gray-500">32%</span>
+                        <span class="text-xs text-gray-500">01:12 剩余</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-end mt-4">
+                    <button class="btn-secondary mr-3">
+                      <i class="fa fa-pause mr-2"></i> 暂停
+                    </button>
+                    <button class="btn-danger"><i class="fa fa-times mr-2"></i> 取消</button>
+                  </div>
+                </div>
+
+                <!-- 上传历史 -->
+                <div class="mt-6">
+                  <div class="flex justify-between items-center mb-3">
+                    <h5 class="font-medium">上传历史</h5>
+                    <a href="#" class="text-primary text-sm hover:underline">查看全部</a>
+                  </div>
+
+                  <div class="space-y-3">
+                    <div
+                      class="border border-gray-200 rounded-lg p-3 hover:border-primary/30 transition-colors"
+                    >
+                      <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                          <i class="fa fa-file-zip-o text-success mr-2"></i>
+                          <div>
+                            <p class="text-sm">20230614录音汇总.zip</p>
+                            <p class="text-xs text-gray-500">包含24个文件 · 2023-06-14 16:45</p>
+                          </div>
+                        </div>
+                        <span class="text-success text-sm flex items-center">
+                          <i class="fa fa-check-circle mr-1"></i> 已完成
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      class="border border-gray-200 rounded-lg p-3 hover:border-primary/30 transition-colors"
+                    >
+                      <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                          <i class="fa fa-file-audio-o text-success mr-2"></i>
+                          <div>
+                            <p class="text-sm">20230614_153022_张雨晴.mp3</p>
+                            <p class="text-xs text-gray-500">5.6MB · 2023-06-14 15:32</p>
+                          </div>
+                        </div>
+                        <span class="text-success text-sm flex items-center">
+                          <i class="fa fa-check-circle mr-1"></i> 已完成
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      class="border border-gray-200 rounded-lg p-3 hover:border-primary/30 transition-colors"
+                    >
+                      <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                          <i class="fa fa-file-audio-o text-danger mr-2"></i>
+                          <div>
+                            <p class="text-sm">20230614_102517_赵建国.mp3</p>
+                            <p class="text-xs text-gray-500">8.2MB · 2023-06-14 10:28</p>
+                          </div>
+                        </div>
+                        <span class="text-danger text-sm flex items-center">
+                          <i class="fa fa-exclamation-circle mr-1"></i> 失败
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 上传设置 -->
+            <div class="lg:col-span-1">
+              <div class="bg-white rounded-lg p-6 card-shadow sticky top-24">
+                <h4 class="font-semibold mb-4">上传设置</h4>
+
+                <div class="space-y-4">
+                  <div>
+                    <label class="block text-sm font-medium mb-1">默认质检模式</label>
+                    <select
+                      class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                    >
+                      <option value="auto">自动质检 (AI)</option>
+                      <option value="manual">人工质检</option>
+                      <option value="both">AI+人工双重质检</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-sm font-medium mb-1">录音分配方式</label>
+                    <select
+                      class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                    >
+                      <option value="auto">自动分配</option>
+                      <option value="manual">手动分配</option>
+                      <option value="specific">指定质检人员</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-sm font-medium mb-1">质检标准</label>
+                    <select
+                      class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                    >
+                      <option value="standard">标准质检标准</option>
+                      <option value="strict">严格质检标准</option>
+                      <option value="custom">自定义标准1</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="flex items-center">
+                      <input type="checkbox" class="form-checkbox text-primary rounded" />
+                      <span class="ml-2 text-sm">上传后自动开始质检</span>
+                    </label>
+                  </div>
+
+                  <div>
+                    <label class="flex items-center">
+                      <input type="checkbox" class="form-checkbox text-primary rounded" />
+                      <span class="ml-2 text-sm">质检完成后发送通知</span>
+                    </label>
+                  </div>
+
+                  <div>
+                    <label class="flex items-center">
+                      <input type="checkbox" class="form-checkbox text-primary rounded" />
+                      <span class="ml-2 text-sm">压缩包自动解压并分类</span>
+                    </label>
+                  </div>
+
+                  <div class="pt-4 border-t">
+                    <button class="btn-primary w-full">保存设置</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 质检标准配置页面 -->
+        <div id="standards-page" class="page-content hidden fade-in">
+          <div class="mb-6">
+            <h3 class="text-[clamp(1.5rem,3vw,2rem)] font-bold">质检标准配置</h3>
+            <p class="text-gray-500 mt-1">配置AI质检的标准和维度参数</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 标准列表 -->
+            <div class="lg:col-span-1">
+              <div class="bg-white rounded-lg p-6 card-shadow mb-6">
+                <div class="flex justify-between items-center mb-4">
+                  <h4 class="font-semibold">质检标准列表</h4>
+                  <button class="text-primary hover:text-primary/80" id="add-standard">
+                    <i class="fa fa-plus-circle"></i>
+                  </button>
+                </div>
+
+                <div class="space-y-2">
+                  <div
+                    class="p-3 rounded-lg bg-primary/10 border-l-4 border-primary cursor-pointer"
+                  >
+                    <p class="font-medium">标准质检标准</p>
+                    <p class="text-xs text-gray-500 mt-1">默认使用的标准配置</p>
+                  </div>
+
+                  <div class="p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                    <p class="font-medium">严格质检标准</p>
+                    <p class="text-xs text-gray-500 mt-1">适用于重要客户服务</p>
+                  </div>
+
+                  <div class="p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                    <p class="font-medium">自定义标准1</p>
+                    <p class="text-xs text-gray-500 mt-1">售前专用标准</p>
+                  </div>
+
+                  <div class="p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                    <p class="font-medium">自定义标准2</p>
+                    <p class="text-xs text-gray-500 mt-1">售后专用标准</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-6 card-shadow">
+                <h4 class="font-semibold mb-4">标准导入/导出</h4>
+
+                <div class="space-y-3">
+                  <button class="btn-secondary w-full flex items-center justify-center">
+                    <i class="fa fa-download mr-2"></i> 导出当前标准
+                  </button>
+
+                  <div
+                    class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-primary transition-colors"
+                  >
+                    <p class="text-sm text-gray-500 mb-2">导入质检标准文件</p>
+                    <label
+                      class="btn-secondary cursor-pointer inline-flex items-center text-sm px-3 py-1"
+                    >
+                      <i class="fa fa-upload mr-1"></i> 选择文件
+                      <input type="file" accept=".json,.xml" class="hidden" />
+                    </label>
+                    <p class="text-xs text-gray-500 mt-2">支持格式: json, xml</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 标准配置 -->
+            <div class="lg:col-span-2">
+              <div class="bg-white rounded-lg p-6 card-shadow mb-6">
+                <div class="flex justify-between items-center mb-6">
+                  <h4 class="font-semibold">标准质检标准配置</h4>
+                  <button class="btn-primary"><i class="fa fa-save mr-2"></i> 保存配置</button>
+                </div>
+
+                <!-- 维度权重设置 -->
+                <div class="mb-8">
+                  <h5 class="font-medium mb-4">质检维度及权重</h5>
+
+                  <div class="space-y-6">
+                    <div>
+                      <div class="flex justify-between items-center mb-2">
+                        <div>
+                          <p class="font-medium">语音语调</p>
+                          <p class="text-sm text-gray-500">客服的语速、音量、语气等</p>
+                        </div>
+                        <p class="text-sm font-medium" id="tone-weight-value">25%</p>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value="25"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                        id="tone-weight"
+                      />
+                    </div>
+
+                    <div>
+                      <div class="flex justify-between items-center mb-2">
+                        <div>
+                          <p class="font-medium">服务态度</p>
+                          <p class="text-sm text-gray-500">客服的礼貌程度、耐心程度等</p>
+                        </div>
+                        <p class="text-sm font-medium" id="attitude-weight-value">30%</p>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value="30"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                        id="attitude-weight"
+                      />
+                    </div>
+
+                    <div>
+                      <div class="flex justify-between items-center mb-2">
+                        <div>
+                          <p class="font-medium">标准用语</p>
+                          <p class="text-sm text-gray-500">是否使用规定的标准话术</p>
+                        </div>
+                        <p class="text-sm font-medium" id="language-weight-value">20%</p>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value="20"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                        id="language-weight"
+                      />
+                    </div>
+
+                    <div>
+                      <div class="flex justify-between items-center mb-2">
+                        <div>
+                          <p class="font-medium">业务知识</p>
+                          <p class="text-sm text-gray-500">客服对业务的熟悉程度</p>
+                        </div>
+                        <p class="text-sm font-medium" id="knowledge-weight-value">25%</p>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value="25"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                        id="knowledge-weight"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 语速检测设置 -->
+                <div class="mb-8 mt-10">
+                  <div class="flex justify-between items-center mb-4">
+                    <h5 class="font-medium">语速检测设置</h5>
+                  </div>
+                  <div class="space-y-4">
+                    <div>
+                      <div class="flex justify-between items-center mb-2">
+                        <div>
+                          <p class="font-medium">语速范围（字/分钟）</p>
+                          <p class="text-sm text-gray-500">
+                            客服语速需在此区间内，否则触发质检提醒
+                          </p>
+                        </div>
+                      </div>
+                      <div class="flex space-x-4">
+                        <div class="w-1/2">
+                          <label class="block text-sm font-medium text-gray-700 mb-1"
+                            >最小语速</label
+                          >
+                          <input
+                            type="number"
+                            value="180"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+                            placeholder="输入最小语速"
+                          />
+                        </div>
+                        <div class="w-1/2">
+                          <label class="block text-sm font-medium text-gray-700 mb-1"
+                            >最大语速</label
+                          >
+                          <input
+                            type="number"
+                            value="240"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+                            placeholder="输入最大语速"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between items-center mb-2">
+                        <div>
+                          <p class="font-medium">语速权重</p>
+                          <p class="text-sm text-gray-500">语速检测在质检中的权重占比</p>
+                        </div>
+                        <p class="text-sm font-medium" id="speed-weight-value">15%</p>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value="15"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                        id="speed-weight"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 分贝检测设置 -->
+                <div class="mb-8 mt-10">
+                  <div class="flex justify-between items-center mb-4">
+                    <h5 class="font-medium">分贝检测设置</h5>
+                  </div>
+                  <div class="space-y-4">
+                    <div>
+                      <div class="flex justify-between items-center mb-2">
+                        <div>
+                          <p class="font-medium">音量范围（分贝）</p>
+                          <p class="text-sm text-gray-500">
+                            客服音量需在此区间内，过大或过小触发质检提醒
+                          </p>
+                        </div>
+                      </div>
+                      <div class="flex space-x-4">
+                        <div class="w-1/2">
+                          <label class="block text-sm font-medium text-gray-700 mb-1"
+                            >最小音量</label
+                          >
+                          <input
+                            type="number"
+                            value="60"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+                            placeholder="输入最小音量"
+                          />
+                        </div>
+                        <div class="w-1/2">
+                          <label class="block text-sm font-medium text-gray-700 mb-1"
+                            >最大音量</label
+                          >
+                          <input
+                            type="number"
+                            value="80"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+                            placeholder="输入最大音量"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between items-center mb-2">
+                        <div>
+                          <p class="font-medium">分贝权重</p>
+                          <p class="text-sm text-gray-500">分贝检测在质检中的权重占比</p>
+                        </div>
+                        <p class="text-sm font-medium" id="decibel-weight-value">10%</p>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value="10"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                        id="decibel-weight"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 语义检测设置 -->
+                <div class="mb-8 mt-10">
+                  <div class="flex justify-between items-center mb-4">
+                    <h5 class="font-medium">语义检测设置</h5>
+                  </div>
+                  <div class="space-y-4">
+                    <div>
+                      <div class="flex justify-between items-center mb-2">
+                        <div>
+                          <p class="font-medium">语义模型选择</p>
+                          <p class="text-sm text-gray-500">选择用于语义分析的AI模型</p>
+                        </div>
+                      </div>
+                      <select
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+                      >
+                        <option value="model1">通用语义分析模型 V1.0</option>
+                        <option value="model2">客服场景专属语义模型 V2.1</option>
+                        <option value="model3">多轮对话语义理解模型 V3.0</option>
+                      </select>
+                    </div>
+                    <div>
+                      <div class="flex justify-between items-center mb-2">
+                        <div>
+                          <p class="font-medium">语义匹配阈值</p>
+                          <p class="text-sm text-gray-500">语义匹配度需达到此阈值才算合格</p>
+                        </div>
+                        <p class="text-sm font-medium" id="semantic-threshold-value">75%</p>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value="75"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                        id="semantic-threshold"
+                      />
+                    </div>
+                    <div>
+                      <div class="flex justify-between items-center mb-2">
+                        <div>
+                          <p class="font-medium">语义权重</p>
+                          <p class="text-sm text-gray-500">语义检测在质检中的权重占比</p>
+                        </div>
+                        <p class="text-sm font-medium" id="semantic-weight-value">20%</p>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value="20"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+                        id="semantic-weight"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 关键词设置 -->
+                <div class="mb-8">
+                  <div class="flex justify-between items-center mb-4">
+                    <h5 class="font-medium">关键词检测设置</h5>
+                    <button class="text-primary text-sm hover:underline" id="add-keyword">
+                      <i class="fa fa-plus mr-1"></i> 添加关键词
+                    </button>
+                  </div>
+
+                  <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                      <thead>
+                        <tr class="table-header">
+                          <th class="py-3 px-4 text-left text-sm">关键词/短语</th>
+                          <th class="py-3 px-4 text-left text-sm">类型</th>
+                          <th class="py-3 px-4 text-left text-sm">权重</th>
+                          <th class="py-3 px-4 text-left text-sm">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr class="border-b border-gray-100 hover:bg-gray-50">
+                          <td class="py-3 px-4 text-sm">您好</td>
+                          <td class="py-3 px-4 text-sm">
+                            <span
+                              class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                              >必须出现</span
+                            >
+                          </td>
+                          <td class="py-3 px-4 text-sm">5</td>
+                          <td class="py-3 px-4 text-sm">
+                            <div class="flex space-x-2">
+                              <button class="text-warning hover:text-warning/80" title="编辑">
+                                <i class="fa fa-pencil"></i>
+                              </button>
+                              <button class="text-danger hover:text-danger/80" title="删除">
+                                <i class="fa fa-trash"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr class="border-b border-gray-100 hover:bg-gray-50">
+                          <td class="py-3 px-4 text-sm">感谢您的来电</td>
+                          <td class="py-3 px-4 text-sm">
+                            <span
+                              class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                              >必须出现</span
+                            >
+                          </td>
+                          <td class="py-3 px-4 text-sm">5</td>
+                          <td class="py-3 px-4 text-sm">
+                            <div class="flex space-x-2">
+                              <button class="text-warning hover:text-warning/80" title="编辑">
+                                <i class="fa fa-pencil"></i>
+                              </button>
+                              <button class="text-danger hover:text-danger/80" title="删除">
+                                <i class="fa fa-trash"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr class="border-b border-gray-100 hover:bg-gray-50">
+                          <td class="py-3 px-4 text-sm">不知道</td>
+                          <td class="py-3 px-4 text-sm">
+                            <span
+                              class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                              >必须出现</span
+                            >
+                          </td>
+                          <td class="py-3 px-4 text-sm">5</td>
+                          <td class="py-3 px-4 text-sm">
+                            <div class="flex space-x-2">
+                              <button class="text-warning hover:text-warning/80" title="编辑">
+                                <i class="fa fa-pencil"></i>
+                              </button>
+                              <button class="text-danger hover:text-danger/80" title="删除">
+                                <i class="fa fa-trash"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 报表分析页面 -->
+        <div id="reports-page" class="page-content hidden fade-in">
+          <div class="mb-6">
+            <h3 class="text-[clamp(1.5rem,3vw,2rem)] font-bold">报表分析</h3>
+            <p class="text-gray-500 mt-1">客服质检数据统计与分析报表</p>
+          </div>
+
+          <!-- 报表筛选 -->
+          <div class="bg-white rounded-lg p-6 card-shadow mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-sm text-gray-500 mb-1">报表类型</label>
+                <select
+                  class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                >
+                  <option value="weekly">周报表</option>
+                  <option value="monthly" selected>月报表</option>
+                  <option value="quarterly">季报表</option>
+                  <option value="yearly">年报表</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm text-gray-500 mb-1">时间范围</label>
+                <input
+                  type="month"
+                  value="2023-06"
+                  class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm text-gray-500 mb-1">班组</label>
+                <select
+                  class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm"
+                >
+                  <option value="">全部班组</option>
+                  <option value="售前">第一班组</option>
+                  <option value="售后">第二班组</option>
+                  <option value="complaint">投诉处理班组</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm text-gray-500 mb-1">操作</label>
+                <div class="flex space-x-2">
+                  <button class="btn-primary flex-1">
+                    <i class="fa fa-refresh mr-2"></i> 刷新
+                  </button>
+                  <button class="btn-secondary flex-1">
+                    <i class="fa fa-download mr-2"></i> 导出
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 关键指标 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+            <div class="bg-white rounded-lg p-6 card-shadow">
+              <p class="text-gray-500 text-sm">总质检量</p>
+              <h4 class="text-3xl font-bold mt-2">1,256</h4>
+              <p class="text-success text-sm mt-2 flex items-center">
+                <i class="fa fa-arrow-up mr-1"></i> 8.3%
+                <span class="text-gray-500 ml-1">较上月</span>
+              </p>
+            </div>
+
+            <div class="bg-white rounded-lg p-6 card-shadow">
+              <p class="text-gray-500 text-sm">平均得分</p>
+              <h4 class="text-3xl font-bold mt-2">85.6</h4>
+              <p class="text-success text-sm mt-2 flex items-center">
+                <i class="fa fa-arrow-up mr-1"></i> 2.1%
+                <span class="text-gray-500 ml-1">较上月</span>
+              </p>
+            </div>
+
+            <div class="bg-white rounded-lg p-6 card-shadow">
+              <p class="text-gray-500 text-sm">合格率</p>
+              <h4 class="text-3xl font-bold mt-2">89.2%</h4>
+              <p class="text-danger text-sm mt-2 flex items-center">
+                <i class="fa fa-arrow-down mr-1"></i> 1.5%
+                <span class="text-gray-500 ml-1">较上月</span>
+              </p>
+            </div>
+
+            <div class="bg-white rounded-lg p-6 card-shadow">
+              <p class="text-gray-500 text-sm">平均通话时长</p>
+              <h4 class="text-3xl font-bold mt-2">9'45''</h4>
+              <p class="text-danger text-sm mt-2 flex items-center">
+                <i class="fa fa-arrow-up mr-1"></i> 0.5%
+                <span class="text-gray-500 ml-1">较上月</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- 图表区域 -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div class="bg-white rounded-lg p-6 card-shadow">
+              <div class="flex justify-between items-center mb-6">
+                <h4 class="font-semibold">各班组质检得分对比</h4>
+                <button class="text-gray-400 hover:text-gray-600">
+                  <i class="fa fa-ellipsis-v"></i>
+                </button>
+              </div>
+              <div class="h-80">
+                <canvas id="teamComparisonChart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg p-6 card-shadow">
+              <div class="flex justify-between items-center mb-6">
+                <h4 class="font-semibold">质检维度得分趋势</h4>
+                <div class="flex space-x-2">
+                  <button class="btn-secondary text-sm px-3 py-1 active">本月</button>
+                  <button class="btn-secondary text-sm px-3 py-1">上月</button>
+                </div>
+              </div>
+              <div class="h-80">
+                <canvas id="dimensionTrendChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- 问题分析 -->
+          <div class="bg-white rounded-lg p-6 card-shadow mb-6">
+            <div class="flex justify-between items-center mb-6">
+              <h4 class="font-semibold">常见问题分析</h4>
+              <a href="#" class="text-primary text-sm hover:underline">查看详情</a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h5 class="font-medium mb-4">高频问题类型</h5>
+                <div class="space-y-4">
+                  <div>
+                    <div class="flex justify-between items-center mb-1">
+                      <span class="text-sm">标准用语不规范</span>
+                      <span class="text-sm font-medium">32%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                      <div class="bg-warning h-2 rounded-full" style="width: 32%"></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between items-center mb-1">
+                      <span class="text-sm">业务知识不熟练</span>
+                      <span class="text-sm font-medium">28%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                      <div class="bg-warning h-2 rounded-full" style="width: 28%"></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between items-center mb-1">
+                      <span class="text-sm">服务态度问题</span>
+                      <span class="text-sm font-medium">18%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                      <div class="bg-warning h-2 rounded-full" style="width: 18%"></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between items-center mb-1">
+                      <span class="text-sm">语音语调不当</span>
+                      <span class="text-sm font-medium">12%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                      <div class="bg-warning h-2 rounded-full" style="width: 12%"></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between items-center mb-1">
+                      <span class="text-sm">其他问题</span>
+                      <span class="text-sm font-medium">10%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                      <div class="bg-warning h-2 rounded-full" style="width: 10%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h5 class="font-medium mb-4">关键词违规统计</h5>
+                <div class="h-64">
+                  <canvas id="keywordViolationChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 会话记录页面 -->
+        <div id="conversations-page" class="page-content hidden fade-in">
+          <div class="mb-6">
+            <h3 class="text-[clamp(1.5rem,3vw,2rem)] font-bold">会话记录</h3>
+            <p class="text-gray-500 mt-1">查看和管理所有客服与客户的会话记录</p>
+          </div>
+
+          <div class="bg-white rounded-lg p-6 card-shadow mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+              <h4 class="font-semibold">会话列表</h4>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative">
+                  <input
+                    type="text"
+                    placeholder="搜索会话..."
+                    class="pl-9 pr-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm w-full sm:w-64"
+                  />
+                  <i
+                    class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+                  ></i>
+                </div>
+                <div class="relative">
+                  <select
+                    class="pl-4 pr-10 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm w-full sm:w-48 appearance-none bg-white"
+                  >
+                    <option value="">所有来源</option>
+                    <option value="phone">回访</option>
+                    <option value="online">在线客服</option>
+                    <option value="wechat">销售</option>
+                    <option value="app">咨询</option>
+                  </select>
+                  <i
+                    class="fa fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"
+                  ></i>
+                </div>
+                <button class="btn-secondary flex items-center justify-center">
+                  <i class="fa fa-filter mr-2"></i> 筛选
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="min-w-full">
+                <thead>
+                  <tr class="table-header">
+                    <th class="py-3 px-4 text-left text-sm">会话ID</th>
+                    <th class="py-3 px-4 text-left text-sm">时间</th>
+                    <th class="py-3 px-4 text-left text-sm">客服</th>
+                    <th class="py-3 px-4 text-left text-sm">客户</th>
+                    <th class="py-3 px-4 text-left text-sm">来源</th>
+                    <th class="py-3 px-4 text-left text-sm">时长</th>
+                    <th class="py-3 px-4 text-left text-sm">状态</th>
+                    <th class="py-3 px-4 text-left text-sm">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">CONV-20230615-001</td>
+                    <td class="py-3 px-4 text-sm">2023-06-15 09:23:45</td>
+                    <td class="py-3 px-4 text-sm">王小明 (CS-00123)</td>
+                    <td class="py-3 px-4 text-sm">李先生 (138****5678)</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full"
+                        >回访</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">8分25秒</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                        >已完成</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">
+                      <button
+                        class="text-primary hover:text-primary/80 view-conversation"
+                        title="查看详情"
+                      >
+                        <i class="fa fa-eye"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">CONV-20230615-002</td>
+                    <td class="py-3 px-4 text-sm">2023-06-15 10:12:33</td>
+                    <td class="py-3 px-4 text-sm">李小华 (CS-00089)</td>
+                    <td class="py-3 px-4 text-sm">张女士 (139****1234)</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-info/10 text-info text-xs px-2 py-0.5 rounded-full"
+                        >在线客服</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">12分18秒</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                        >已完成</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">
+                      <button
+                        class="text-primary hover:text-primary/80 view-conversation"
+                        title="查看详情"
+                      >
+                        <i class="fa fa-eye"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">CONV-20230615-003</td>
+                    <td class="py-3 px-4 text-sm">2023-06-15 11:05:17</td>
+                    <td class="py-3 px-4 text-sm">张雨晴 (CS-00215)</td>
+                    <td class="py-3 px-4 text-sm">王先生 (135****8901)</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-secondary/10 text-secondary text-xs px-2 py-0.5 rounded-full"
+                        >回访</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">5分42秒</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                        >已完成</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">
+                      <button
+                        class="text-primary hover:text-primary/80 view-conversation"
+                        title="查看详情"
+                      >
+                        <i class="fa fa-eye"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">CONV-20230615-004</td>
+                    <td class="py-3 px-4 text-sm">2023-06-15 14:32:09</td>
+                    <td class="py-3 px-4 text-sm">赵建国 (CS-00176)</td>
+                    <td class="py-3 px-4 text-sm">陈女士 (136****2345)</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full"
+                        >客诉</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">22分15秒</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                        >已完成</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">
+                      <button
+                        class="text-primary hover:text-primary/80 view-conversation"
+                        title="查看详情"
+                      >
+                        <i class="fa fa-eye"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">CONV-20230615-005</td>
+                    <td class="py-3 px-4 text-sm">2023-06-15 16:47:52</td>
+                    <td class="py-3 px-4 text-sm">陈静怡 (CS-00054)</td>
+                    <td class="py-3 px-4 text-sm">刘先生 (137****6789)</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-warning/10 text-warning text-xs px-2 py-0.5 rounded-full"
+                        >回访</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">15分33秒</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-success/10 text-success text-xs px-2 py-0.5 rounded-full"
+                        >已完成</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">
+                      <button
+                        class="text-primary hover:text-primary/80 view-conversation"
+                        title="查看详情"
+                      >
+                        <i class="fa fa-eye"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm">CONV-20230615-006</td>
+                    <td class="py-3 px-4 text-sm">2023-06-15 17:22:10</td>
+                    <td class="py-3 px-4 text-sm">王小明 (CS-00123)</td>
+                    <td class="py-3 px-4 text-sm">赵女士 (134****3456)</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-info/10 text-info text-xs px-2 py-0.5 rounded-full"
+                        >在线客服</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">7分15秒</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span class="bg-warning/10 text-warning text-xs px-2 py-0.5 rounded-full"
+                        >未完成</span
+                      >
+                    </td>
+                    <td class="py-3 px-4 text-sm">
+                      <button
+                        class="text-primary hover:text-primary/80 view-conversation"
+                        title="查看详情"
+                      >
+                        <i class="fa fa-eye"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex justify-between items-center mt-6">
+              <p class="text-sm text-gray-500">显示 1 到 6 条，共 42 条</p>
+              <div class="flex space-x-1">
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 text-gray-500 hover:border-primary hover:text-primary disabled:opacity-50"
+                  disabled
+                >
+                  <i class="fa fa-chevron-left text-xs"></i>
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded bg-primary text-white"
+                >
+                  1
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 hover:border-primary hover:text-primary"
+                >
+                  2
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 hover:border-primary hover:text-primary"
+                >
+                  3
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 hover:border-primary hover:text-primary"
+                >
+                  4
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 hover:border-primary hover:text-primary"
+                >
+                  5
+                </button>
+                <button
+                  class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 text-gray-500 hover:border-primary hover:text-primary"
+                >
+                  <i class="fa fa-chevron-right text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 会话详情模态框 (默认隐藏) -->
+        <div
+          id="conversation-modal"
+          class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4"
+        >
+          <div class="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] flex flex-col">
+            <div class="p-6 border-b flex justify-between items-center">
+              <h3 class="text-xl font-semibold">会话详情</h3>
+              <button id="close-conversation-modal" class="text-gray-500 hover:text-gray-700">
+                <i class="fa fa-times"></i>
+              </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto flex-1">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-gray-bg rounded-lg p-4">
+                  <p class="text-sm text-gray-500 mb-1">会话ID</p>
+                  <p class="font-medium" id="modal-conversation-id">CONV-20230615-001</p>
+                </div>
+                <div class="bg-gray-bg rounded-lg p-4">
+                  <p class="text-sm text-gray-500 mb-1">会话时间</p>
+                  <p class="font-medium">2023-06-15 09:23:45</p>
+                </div>
+                <div class="bg-gray-bg rounded-lg p-4">
+                  <p class="text-sm text-gray-500 mb-1">会话时长</p>
+                  <p class="font-medium">8分25秒</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                  <h4 class="font-medium mb-3">客服信息</h4>
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="font-medium">王小明 (CS-00123)</p>
+                    <p class="text-sm text-gray-500 mt-1">第一班组</p>
+                    <p class="text-sm text-gray-500">工号: CS-00123</p>
+                  </div>
+                </div>
+                <div>
+                  <h4 class="font-medium mb-3">客户信息</h4>
+                  <div class="bg-gray-bg rounded-lg p-4">
+                    <p class="font-medium">李先生</p>
+                    <p class="text-sm text-gray-500 mt-1">手机号: 138****5678</p>
+                    <p class="text-sm text-gray-500">会员等级: 黄金会员</p>
+                    <p class="text-sm text-gray-500">历史会话: 3次</p>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="font-medium mb-3">会话内容</h4>
+                <div class="bg-gray-bg rounded-lg p-4 space-y-4">
+                  <div class="flex">
+                    <div
+                      class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0"
+                    >
+                      <i class="fa fa-user"></i>
+                    </div>
+                    <div class="ml-3 max-w-[80%]">
+                      <div class="bg-white p-3 rounded-lg rounded-tl-none shadow-sm">
+                        <p class="text-sm">你好，我想咨询一下你们最新推出的那个套餐</p>
+                      </div>
+                      <p class="text-xs text-gray-500 mt-1">09:23:45</p>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-end">
+                    <div class="mr-3 max-w-[80%]">
+                      <div class="bg-primary/10 p-3 rounded-lg rounded-tr-none shadow-sm">
+                        <p class="text-sm">
+                          您好，很高兴为您服务！我们最新推出的是5G畅享套餐，包含100GB流量和500分钟通话，请问您想了解哪些方面呢？
+                        </p>
+                      </div>
+                      <p class="text-xs text-gray-500 mt-1 text-right">09:23:58</p>
+                    </div>
+                    <div
+                      class="w-8 h-8 rounded-full bg-success/10 flex items-center justify-center text-success shrink-0"
+                    >
+                      <i class="fa fa-headphones"></i>
+                    </div>
+                  </div>
+
+                  <div class="flex">
+                    <div
+                      class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0"
+                    >
+                      <i class="fa fa-user"></i>
+                    </div>
+                    <div class="ml-3 max-w-[80%]">
+                      <div class="bg-white p-3 rounded-lg rounded-tl-none shadow-sm">
+                        <p class="text-sm">
+                          这个套餐多少钱一个月啊？和我现在用的套餐比有什么优势吗？
+                        </p>
+                      </div>
+                      <p class="text-xs text-gray-500 mt-1">09:24:15</p>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-end">
+                    <div class="mr-3 max-w-[80%]">
+                      <div class="bg-primary/10 p-3 rounded-lg rounded-tr-none shadow-sm">
+                        <p class="text-sm">
+                          这个套餐每月是99元，相比您现在使用的79元套餐，流量增加了40GB，通话时长增加了200分钟，而且还包含了免费的宽带服务，非常划算。
+                        </p>
+                      </div>
+                      <p class="text-xs text-gray-500 mt-1 text-right">09:24:30</p>
+                    </div>
+                    <div
+                      class="w-8 h-8 rounded-full bg-success/10 flex items-center justify-center text-success shrink-0"
+                    >
+                      <i class="fa fa-headphones"></i>
+                    </div>
+                  </div>
+
+                  <div class="flex">
+                    <div
+                      class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0"
+                    >
+                      <i class="fa fa-user"></i>
+                    </div>
+                    <div class="ml-3 max-w-[80%]">
+                      <div class="bg-white p-3 rounded-lg rounded-tl-none shadow-sm">
+                        <p class="text-sm">
+                          那办理这个套餐需要什么手续吗？可以网上办理还是必须去营业厅？
+                        </p>
+                      </div>
+                      <p class="text-xs text-gray-500 mt-1">09:25:02</p>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-end">
+                    <div class="mr-3 max-w-[80%]">
+                      <div class="bg-primary/10 p-3 rounded-lg rounded-tr-none shadow-sm">
+                        <p class="text-sm">
+                          您可以直接在我们的APP上办理，也可以通过我们的官网办理，不需要去营业厅。办理过程非常简单，大概只需要3分钟。需要我现在指导您操作吗？
+                        </p>
+                      </div>
+                      <p class="text-xs text-gray-500 mt-1 text-right">09:25:18</p>
+                    </div>
+                    <div
+                      class="w-8 h-8 rounded-full bg-success/10 flex items-center justify-center text-success shrink-0"
+                    >
+                      <i class="fa fa-headphones"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 border-t flex justify-end space-x-3">
+              <button class="btn-secondary" id="download-conversation">
+                <i class="fa fa-download mr-2"></i> 导出会话记录
+              </button>
+              <button class="btn-primary" id="link-to-recording">
+                <i class="fa fa-microphone mr-2"></i> 查看关联录音
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        // 获取所有侧边栏导航链接
+        const navLinks = document.querySelectorAll('nav a[data-page]')
+        // 获取所有页面内容
+        const pageContents = document.querySelectorAll('.page-content')
+        // 获取页面标题元素
+        const pageTitleElement = document.getElementById('page-title')
+
+        // 为每个导航链接添加点击事件
+        navLinks.forEach((link) => {
+          link.addEventListener('click', function (e) {
+            // 阻止默认的锚点跳转行为
+            e.preventDefault()
+
+            // 获取目标页面ID（从href属性中提取，去掉#）
+            const targetPageId = this.getAttribute('href').substring(1)
+            // 获取页面标题（从链接文本中提取）
+            const pageTitle = this.querySelector('span').textContent
+
+            // 隐藏所有页面
+            pageContents.forEach((page) => {
+              page.classList.add('hidden')
+            })
+
+            // 显示目标页面
+            const targetPage = document.getElementById(targetPageId)
+            if (targetPage) {
+              targetPage.classList.remove('hidden')
+
+              // 更新页面标题
+              if (pageTitleElement) {
+                pageTitleElement.textContent = pageTitle
+              }
+
+              // 更新侧边栏激活状态
+              navLinks.forEach((navLink) => {
+                navLink.classList.remove('sidebar-item-active')
+              })
+              this.classList.add('sidebar-item-active')
+
+              // 在移动设备上点击导航后关闭侧边栏
+              if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('hidden')
+              }
+            }
+          })
+        })
+
+        // 侧边栏切换功能（移动设备）
+        document.getElementById('toggle-sidebar').addEventListener('click', function () {
+          const sidebar = document.getElementById('sidebar')
+          sidebar.classList.toggle('hidden')
+        })
+
+        document.getElementById('close-sidebar').addEventListener('click', function () {
+          document.getElementById('sidebar').classList.add('hidden')
+        })
+      })
+      // 会话详情模态框控制
+      document.addEventListener('DOMContentLoaded', function () {
+        // 获取模态框元素
+        const conversationModal = document.getElementById('conversation-modal')
+        const closeModalBtn = document.getElementById('close-conversation-modal')
+        const viewConversationBtns = document.querySelectorAll('.view-conversation')
+        const downloadConversationBtn = document.getElementById('download-conversation')
+        const linkToRecordingBtn = document.getElementById('link-to-recording')
+        const modalConversationId = document.getElementById('modal-conversation-id')
+
+        // 打开模态框
+        viewConversationBtns.forEach((btn) => {
+          btn.addEventListener('click', function () {
+            // 获取当前会话ID
+            const conversationId = this.closest('tr').querySelector('td:first-child').textContent
+            // 更新模态框中的会话ID
+            modalConversationId.textContent = conversationId
+            // 显示模态框
+            conversationModal.classList.remove('hidden')
+            conversationModal.classList.add('flex')
+            // 阻止页面滚动
+            document.body.style.overflow = 'hidden'
+          })
+        })
+
+        // 关闭模态框
+        function closeModal() {
+          conversationModal.classList.add('hidden')
+          conversationModal.classList.remove('flex')
+          // 恢复页面滚动
+          document.body.style.overflow = ''
+        }
+
+        closeModalBtn.addEventListener('click', closeModal)
+
+        // 点击模态框外部关闭
+        conversationModal.addEventListener('click', function (e) {
+          if (e.target === conversationModal) {
+            closeModal()
+          }
+        })
+
+        // 下载会话记录
+        downloadConversationBtn.addEventListener('click', function () {
+          alert(`正在下载会话记录: ${modalConversationId.textContent}`)
+        })
+
+        // 查看关联录音
+        linkToRecordingBtn.addEventListener('click', function () {
+          // 关闭模态框
+          closeModal()
+          // 切换到录音管理页面
+          document.querySelector('a[href="#recordings-page"]').click()
+          // 这里可以添加定位到具体录音的逻辑
+          alert(`将跳转到与 ${modalConversationId.textContent} 关联的录音`)
+        })
+      })
+    </script>
+    <script>
+      // 质检得分趋势图表
+      const scoreTrendCtx = document.getElementById('scoreTrendChart').getContext('2d')
+      const scoreTrendChart = new Chart(scoreTrendCtx, {
+        type: 'line',
+        data: {
+          labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+          datasets: [
+            {
+              label: '客诉',
+              data: [86.5, 87.2, 88.1, 86.9, 89.5, 88.8, 90.2],
+              borderColor: '#165DFF',
+              backgroundColor: 'rgba(22, 93, 255, 0.1)',
+              tension: 0.4,
+              fill: true,
+            },
+            {
+              label: '回访',
+              data: [82.3, 83.1, 81.8, 84.2, 83.5, 85.0, 84.7],
+              borderColor: '#36CFC9',
+              backgroundColor: 'rgba(54, 207, 201, 0.1)',
+              tension: 0.4,
+              fill: true,
+            },
+            {
+              label: '在线客服',
+              data: [78.5, 79.2, 77.8, 80.1, 79.5, 81.0, 80.5],
+              borderColor: '#FAAD14',
+              backgroundColor: 'rgba(250, 173, 20, 0.1)',
+              tension: 0.4,
+              fill: true,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+              callbacks: {
+                label: function (context) {
+                  return `${context.dataset.label}: ${context.raw}分`
+                },
+              },
+            },
+          },
+          scales: {
+            y: {
+              min: 70,
+              max: 100,
+              ticks: {
+                callback: function (value) {
+                  return value + '分'
+                },
+              },
+            },
+          },
+        },
+      })
+
+      // 质检维度分布图表
+      const dimensionCtx = document.getElementById('dimensionChart').getContext('2d')
+      const dimensionChart = new Chart(dimensionCtx, {
+        type: 'radar',
+        data: {
+          labels: ['语音语调', '服务态度', '标准用语', '业务知识', '满意度'],
+          datasets: [
+            {
+              label: '本周平均',
+              data: [88, 85, 82, 86, 80],
+              backgroundColor: 'rgba(22, 93, 255, 0.2)',
+              borderColor: '#165DFF',
+              pointBackgroundColor: '#165DFF',
+            },
+            {
+              label: '上周平均',
+              data: [85, 83, 80, 82, 78],
+              backgroundColor: 'rgba(250, 173, 20, 0.2)',
+              borderColor: '#FAAD14',
+              pointBackgroundColor: '#FAAD14',
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              angleLines: {
+                display: true,
+              },
+              suggestedMin: 60,
+              suggestedMax: 100,
+            },
+          },
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  return `${context.dataset.label}: ${context.raw}分`
+                },
+              },
+            },
+          },
+        },
+      })
+    </script>
+    <script>
+      // 各班组质检得分对比图表
+      const teamComparisonCtx = document.getElementById('teamComparisonChart').getContext('2d')
+      const teamComparisonChart = new Chart(teamComparisonCtx, {
+        type: 'bar',
+        data: {
+          labels: ['第一班组', '第二班组', '第三班组', '第四班组', '投诉处理组'],
+          datasets: [
+            {
+              label: '平均得分',
+              data: [92.5, 87.3, 82.6, 89.7, 78.9],
+              backgroundColor: [
+                'rgba(22, 93, 255, 0.8)',
+                'rgba(22, 93, 255, 0.7)',
+                'rgba(22, 93, 255, 0.6)',
+                'rgba(22, 93, 255, 0.7)',
+                'rgba(22, 93, 255, 0.5)',
+              ],
+              borderRadius: 4,
+            },
+            {
+              label: '合格率(%)',
+              data: [96.3, 90.5, 85.7, 92.1, 79.3],
+              backgroundColor: [
+                'rgba(82, 196, 26, 0.8)',
+                'rgba(82, 196, 26, 0.7)',
+                'rgba(82, 196, 26, 0.6)',
+                'rgba(82, 196, 26, 0.7)',
+                'rgba(82, 196, 26, 0.5)',
+              ],
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+            },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  let label = context.dataset.label || ''
+                  if (label) {
+                    label += ': '
+                  }
+                  if (context.datasetIndex === 0) {
+                    label += context.raw + '分'
+                  } else {
+                    label += context.raw + '%'
+                  }
+                  return label
+                },
+              },
+            },
+          },
+          scales: {
+            y: {
+              min: 70,
+              max: 100,
+              ticks: {
+                callback: function (value) {
+                  return value + (this.chart.data.datasets[1].data.includes(value) ? '%' : '分')
+                },
+              },
+            },
+          },
+        },
+      })
+
+      // 质检维度得分趋势图表
+      const dimensionTrendCtx = document.getElementById('dimensionTrendChart').getContext('2d')
+      const dimensionTrendChart = new Chart(dimensionTrendCtx, {
+        type: 'line',
+        data: {
+          labels: ['第1周', '第2周', '第3周', '第4周'],
+          datasets: [
+            {
+              label: '语音语调',
+              data: [85, 87, 88, 89],
+              borderColor: '#165DFF',
+              backgroundColor: 'transparent',
+              tension: 0.3,
+            },
+            {
+              label: '服务态度',
+              data: [83, 84, 85, 86],
+              borderColor: '#36CFC9',
+              backgroundColor: 'transparent',
+              tension: 0.3,
+            },
+            {
+              label: '标准用语',
+              data: [80, 81, 82, 84],
+              borderColor: '#52C41A',
+              backgroundColor: 'transparent',
+              tension: 0.3,
+            },
+            {
+              label: '业务知识',
+              data: [82, 83, 85, 86],
+              borderColor: '#FAAD14',
+              backgroundColor: 'transparent',
+              tension: 0.3,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+            },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  return `${context.dataset.label}: ${context.raw}分`
+                },
+              },
+            },
+          },
+          scales: {
+            y: {
+              min: 70,
+              max: 100,
+              ticks: {
+                callback: function (value) {
+                  return value + '分'
+                },
+              },
+            },
+          },
+        },
+      })
+
+      // 关键词违规统计图表
+      const keywordViolationCtx = document.getElementById('keywordViolationChart').getContext('2d')
+      const keywordViolationChart = new Chart(keywordViolationCtx, {
+        type: 'pie',
+        data: {
+          labels: ['未使用问候语', '未使用结束语', '使用禁止词汇', '过度承诺', '服务用语不规范'],
+          datasets: [
+            {
+              data: [35, 25, 15, 10, 15],
+              backgroundColor: ['#FAAD14', '#FF7A45', '#FF4D4F', '#722ED1', '#1890FF'],
+              borderWidth: 0,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'right',
+            },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  const label = context.label || ''
+                  const value = context.raw || 0
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0)
+                  const percentage = Math.round((value / total) * 100)
+                  return `${label}: ${value}次 (${percentage}%)`
+                },
+              },
+            },
+          },
+        },
+      })
+    </script>
+  </body>
+</html>
